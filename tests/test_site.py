@@ -388,6 +388,81 @@ process.stdout.write(JSON.stringify({
             num, den = EGG_RATES[rate_id]
             self.assertEqual(js_hens, hens_needed(eggs, num, den), (rate_id, eggs))
 
+    def test_roost_table_matches_formula(self):
+        import os
+        import re
+
+        page = self.read("how-much-roost-space-per-chicken/index.html")
+        self.assertIn('id="table"', page)
+        self.assertIn('id="roost-calculator"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/roost-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn(f"{self.config['baseUrl']}/how-much-roost-space-per-chicken/", self.read("sitemap.xml"))
+        self.assertIn('href="/how-much-roost-space-per-chicken/"', self.read("how-many-nesting-boxes-per-chicken/index.html").replace(self.config["basePath"], ""))
+        guide = self.read("guides/index.html")
+        self.assertIn("How much roost space do chickens need?", guide)
+        self.assertIn("Perch length per bird, from 4 inches for Penn State bantams", guide)
+        cells = re.findall(
+            r'data-hens="(\d+)" data-rate="(in\d+|cm\d+)">(\d+) (?:in|cm)<span class="metric">(\d+) (?:cm|in)</span>',
+            page,
+        )
+        self.assertEqual(len(cells), 19 * 9, len(cells))
+        seen = set()
+        for hens, rate, primary, secondary in cells:
+            birds = int(hens)
+            self.assertIn(rate, ROOST_RATES)
+            kind, per = ROOST_RATES[rate]
+            if kind == "in":
+                inches = per * birds
+                cm = cm_from_inches(inches)
+                self.assertEqual(int(primary), inches, (hens, rate))
+                self.assertEqual(int(secondary), cm, (hens, rate))
+            else:
+                cm = per * birds
+                inches = inches_from_cm(cm)
+                self.assertEqual(int(primary), cm, (hens, rate))
+                self.assertEqual(int(secondary), inches, (hens, rate))
+            seen.add((birds, rate))
+        self.assertEqual(len(seen), 19 * 9)
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        script = r"""
+const calc = require(process.env.ROOST_JS);
+const samples = [];
+for (const rate of calc.RATES) {
+  for (const birds of [1, 2, 6, 7, 20, 40]) {
+    const result = calc.lengthFor(birds, rate);
+    samples.push([rate.id, birds, result.inches, result.cm, result.from]);
+  }
+}
+process.stdout.write(JSON.stringify({
+  ids: calc.RATES.map((rate) => rate.id),
+  samples,
+  edges: [calc.cmFromInches(6), calc.cmFromInches(100), calc.inchesFromCm(15), calc.inchesFromCm(300), calc.inchesFromCm(127)],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "ROOST_JS": str(ROOT / "assets" / "roost-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["ids"], list(ROOST_RATES))
+        self.assertEqual(payload["edges"], [16, 254, 6, 119, 50])
+        for rate_id, birds, js_inches, js_cm, origin in payload["samples"]:
+            kind, per = ROOST_RATES[rate_id]
+            if kind == "in":
+                inches = per * birds
+                self.assertEqual((js_inches, js_cm, origin), (inches, cm_from_inches(inches), "in"), (rate_id, birds))
+            else:
+                cm = per * birds
+                self.assertEqual((js_inches, js_cm, origin), (inches_from_cm(cm), cm, "cm"), (rate_id, birds))
+
 
 EGG_RATES = {
     "uf-90": (9, 10),
@@ -420,6 +495,29 @@ def _article(title: str, description: str, path: str, published: str) -> dict:
         "path": path,
         "published": published,
     }
+
+
+ROOST_RATES = {
+    "in4": ("in", 4),
+    "in5": ("in", 5),
+    "in6": ("in", 6),
+    "in8": ("in", 8),
+    "in9": ("in", 9),
+    "in10": ("in", 10),
+    "in12": ("in", 12),
+    "cm15": ("cm", 15),
+    "cm25": ("cm", 25),
+}
+
+
+def cm_from_inches(inches: int) -> int:
+    """Smallest whole centimetre at or above inches × 2.54."""
+    return (inches * 254 + 99) // 100
+
+
+def inches_from_cm(cm: int) -> int:
+    """Smallest whole inch at or above centimetres / 2.54."""
+    return (cm * 100 + 253) // 254
 
 
 def hens_needed(eggs_per_week: int, daily_num: int, daily_den: int) -> int:
