@@ -463,6 +463,92 @@ process.stdout.write(JSON.stringify({
                 cm = per * birds
                 self.assertEqual((js_inches, js_cm, origin), (inches_from_cm(cm), cm, "cm"), (rate_id, birds))
 
+    def test_ventilation_page_and_calculator(self):
+        import os
+        from fractions import Fraction
+
+        page = self.read("how-much-ventilation-does-a-chicken-coop-need/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="example"', page)
+        self.assertIn('id="vent-calculator"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/vent-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("7.68 square inches", page)
+        self.assertIn("49.548288", page)
+        self.assertIn("460.8", page)
+        self.assertIn("1152", page)
+        self.assertIn("60 times", page)
+        self.assertIn("150 times", page)
+        self.assertIn("2.97289728", page)
+        self.assertIn("0.297289728", page)
+        self.assertIn("0.74322432", page)
+        for url in VENT_URLS:
+            self.assertIn(url, page, url)
+        for path in (
+            "/coop-and-run-size/",
+            "/do-chickens-need-heat-in-winter/",
+            "/how-much-roost-space-per-chicken/",
+            "/guides/",
+        ):
+            self.assertIn(f'href="{self.config["basePath"]}{path}"', page)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-much-ventilation-does-a-chicken-coop-need/",
+            sitemap,
+        )
+        self.assertIn("<lastmod>2026-12-02</lastmod>", sitemap)
+        guide = self.read("guides/index.html")
+        self.assertIn("How much ventilation does a chicken coop need?", guide)
+        self.assertIn("Common vent rules differ by 60 times and by 150 times.", guide)
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        script = r"""
+const calc = require(process.env.VENT_JS);
+const cases = [
+  ["32", "sqft", 8],
+  ["2.97289728", "m2", 8],
+  ["25", "sqft", 1],
+  ["10", "sqft", 6],
+  ["1.5", "m2", 4],
+];
+const snaps = cases.map(([floor, unit, birds]) => {
+  const model = calc.openings(floor, unit, birds);
+  return { floor, unit, birds, snap: calc.snapshot(model) };
+});
+const rounded = [
+  [calc.formatDecimal(1005n, 1000n, 2).text, "1.01"],
+  [calc.formatDecimal(9995n, 1000n, 2).text, "10.00"],
+  [calc.formatDecimal(297289728n, 1000000000n, 2).text, "0.30"],
+];
+process.stdout.write(JSON.stringify({
+  snaps,
+  rounded,
+  bad: [
+    calc.openings("0", "sqft", 8).error ? "zero" : "accepted-zero",
+    calc.openings("32", "sqft", 0).error ? "birds" : "accepted-birds",
+    calc.openings("32", "sqft", 41).error ? "birds-high" : "accepted-high",
+    calc.openings("1.123456789", "sqft", 2).error ? "places" : "accepted-places",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "VENT_JS": str(ROOT / "assets" / "vent-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["rounded"], [["1.01", "1.01"], ["10.00", "10.00"], ["0.30", "0.30"]])
+        self.assertEqual(payload["bad"], ["zero", "birds", "birds-high", "places"])
+        for item in payload["snaps"]:
+            expected = vent_snapshot(item["floor"], item["unit"], item["birds"])
+            self.assertEqual(item["snap"], expected, (item["floor"], item["unit"], item["birds"]))
+
 
 EGG_RATES = {
     "uf-90": (9, 10),
@@ -518,6 +604,130 @@ def cm_from_inches(inches: int) -> int:
 def inches_from_cm(cm: int) -> int:
     """Smallest whole inch at or above centimetres / 2.54."""
     return (cm * 100 + 253) // 254
+
+
+VENT_URLS = (
+    "https://publications.mgcafe.uky.edu/files/AEN161.pdf",
+    "https://extension.psu.edu/small-scale-poultry-housing",
+    "https://extension.oregonstate.edu/catalog/ec-1644-living-land-backyard-chicken-coop-design",
+    "https://poultry.extension.org/articles/getting-started-with-small-and-backyard-poultry/housing-for-small-and-backyard-poultry-flocks/ventilation-in-small-and-backyard-poultry-flock-housing/",
+    "https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133",
+    "https://ohioline.osu.edu/factsheet/anr-66",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://poultry.caes.uga.edu/content/dam/caes-subsite/poultry/documents/archived-poultry-tips/making-sure-ammonia-levels-do-not-harm-flock-nov-03.pdf",
+    "https://www.asi.k-state.edu/extension/poultry/frequently-asked-questions/housing-and-equipment.html",
+    "https://afs.mgcafe.uky.edu/poultry/chapter-7-air-quality",
+    "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/732227/code-of-practice-welfare-of-laying-hens-pullets.pdf",
+    "https://www.backyardchickens.com/threads/proper-ventilation-without-creating-drafts.700496/",
+    "https://www.reddit.com/r/BackYardChickens/comments/197leo1/is_this_too_much_winter_ventilation/",
+    "https://www.thefeatherbrain.com/blog/how-much-coop-ventilation",
+)
+
+
+def vent_format_decimal(value, places: int) -> str:
+    """Match assets/vent-calculator.js formatDecimal for a non-negative Fraction."""
+    from fractions import Fraction
+
+    value = Fraction(value)
+    if value < 0:
+        raise AssertionError(value)
+    num = value.numerator
+    den = value.denominator
+    whole = num // den
+    rem = num % den
+    digits: list[int] = []
+    for _ in range(places):
+        if rem == 0:
+            break
+        rem *= 10
+        digits.append(rem // den)
+        rem %= den
+    if rem == 0:
+        while digits and digits[-1] == 0:
+            digits.pop()
+        if not digits:
+            return str(whole)
+        return str(whole) + "." + "".join(str(digit) for digit in digits)
+    rem *= 10
+    nxt = rem // den
+    while len(digits) < places:
+        digits.append(0)
+    if nxt >= 5:
+        carry = 1
+        index = places - 1
+        while index >= 0 and carry:
+            total = digits[index] + carry
+            if total == 10:
+                digits[index] = 0
+                carry = 1
+            else:
+                digits[index] = total
+                carry = 0
+            index -= 1
+        if carry:
+            whole += 1
+    return str(whole) + "." + "".join(str(digit) for digit in digits)
+
+
+def vent_format_amount(value) -> str:
+    from fractions import Fraction
+
+    value = Fraction(value)
+    exact = vent_format_decimal(value, 16)
+    if Fraction(exact) == value:
+        return exact
+    return vent_format_decimal(value, 2)
+
+
+def vent_snapshot(floor_raw: str, unit: str, birds: int) -> dict:
+    from fractions import Fraction
+
+    entered = Fraction(floor_raw)
+    sqft_to_m2 = Fraction(9290304, 100000000)
+    sqin_to_cm2 = Fraction(64516, 10000)
+    if unit == "sqft":
+        sqft = entered
+        entered_m2 = sqft * sqft_to_m2
+    elif unit == "m2":
+        entered_m2 = entered
+        sqft = entered / sqft_to_m2
+    else:
+        raise AssertionError(unit)
+    ky_sq_in = sqft * Fraction(6, 25)
+    ky_cm2 = ky_sq_in * sqin_to_cm2
+    per_ten_sq_ft = sqft / 10
+    per_ten_m2 = per_ten_sq_ft * sqft_to_m2
+    per_ten_sq_in = per_ten_sq_ft * 144
+    per_bird_sq_ft = Fraction(birds)
+    per_bird_m2 = per_bird_sq_ft * sqft_to_m2
+    per_bird_sq_in = per_bird_sq_ft * 144
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "sqft": pair(sqft),
+        "kySqIn": pair(ky_sq_in),
+        "kyCm2": pair(ky_cm2),
+        "perTenSqFt": pair(per_ten_sq_ft),
+        "perTenM2": pair(per_ten_m2),
+        "perTenSqIn": pair(per_ten_sq_in),
+        "perBirdSqFt": pair(per_bird_sq_ft),
+        "perBirdM2": pair(per_bird_m2),
+        "perBirdSqIn": pair(per_bird_sq_in),
+        "ratioTen": pair(per_ten_sq_in / ky_sq_in),
+        "ratioBird": pair(per_bird_sq_in / ky_sq_in),
+        "kySqInText": vent_format_amount(ky_sq_in),
+        "kyCm2Text": vent_format_amount(ky_cm2),
+        "kyCm2Two": vent_format_decimal(ky_cm2, 2),
+        "floorM2Text": vent_format_amount(entered_m2),
+        "perTenSqFtText": vent_format_amount(per_ten_sq_ft),
+        "perTenM2Text": vent_format_amount(per_ten_m2),
+        "perTenSqInText": vent_format_amount(per_ten_sq_in),
+        "perBirdM2Text": vent_format_amount(per_bird_m2),
+        "ratioTenText": vent_format_amount(per_ten_sq_in / ky_sq_in),
+        "ratioBirdText": vent_format_amount(per_bird_sq_in / ky_sq_in),
+    }
 
 
 def hens_needed(eggs_per_week: int, daily_num: int, daily_den: int) -> int:
