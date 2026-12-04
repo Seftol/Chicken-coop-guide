@@ -549,6 +549,46 @@ process.stdout.write(JSON.stringify({
             expected = vent_snapshot(item["floor"], item["unit"], item["birds"])
             self.assertEqual(item["snap"], expected, (item["floor"], item["unit"], item["birds"]))
 
+    def test_freezing_water_page(self):
+        page = self.read("how-to-keep-chicken-water-from-freezing/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn("How to keep chicken water from freezing", page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("75 percent water", page)
+        self.assertIn("more than 70 percent", page)
+        self.assertIn("0.90718474", page)
+        self.assertIn("946.352946", page)
+        self.assertIn("3785.411784", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertNotIn("data-affiliate", page)
+        for url in WATER_URLS:
+            self.assertIn(url, page, url)
+        for path in (
+            "/do-chickens-need-heat-in-winter/",
+            "/how-much-ventilation-does-a-chicken-coop-need/",
+            "/why-chickens-stop-laying/",
+            "/why-chickens-stop-laying/#water",
+        ):
+            self.assertIn(f'href="{self.config["basePath"]}{path}"', page)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-to-keep-chicken-water-from-freezing/",
+            sitemap,
+        )
+        self.assertIn("<lastmod>2026-12-04</lastmod>", sitemap)
+        guide = self.read("guides/index.html")
+        self.assertIn("How to keep chicken water from freezing", guide)
+        self.assertIn("no extension test was found for", guide)
+        heat = self.read("do-chickens-need-heat-in-winter/index.html")
+        self.assertIn(
+            f'href="{self.config["basePath"]}/how-to-keep-chicken-water-from-freezing/"',
+            heat,
+        )
+
 
 EGG_RATES = {
     "uf-90": (9, 10),
@@ -604,6 +644,23 @@ def cm_from_inches(inches: int) -> int:
 def inches_from_cm(cm: int) -> int:
     """Smallest whole inch at or above centimetres / 2.54."""
     return (cm * 100 + 253) // 254
+
+
+WATER_URLS = (
+    "https://ask.extension.org/kb/faq.php?id=938139",
+    "https://extension.unh.edu/sites/default/files/migrated_unmanaged_files/Resource000472_Rep494.pdf",
+    "https://extension.unh.edu/blog/2024/02/how-should-i-take-care-backyard-chickens-winter",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133",
+    "https://extension.umd.edu/sites/extension.umd.edu/files/publications/WinterWeather-and-SmallFlocks_FS-1133_ada.pdf",
+    "https://livestock.extension.wisc.edu/articles/preparing-for-winter/",
+    "https://afs.mgcafe.uky.edu/sites/afs.ca.uky.edu/files/chapter12.pdf",
+    "https://ohioline.osu.edu/factsheet/anr-66",
+    "https://www.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/chickencoopsafetytips.pdf",
+    "https://www.reddit.com/r/BackYardChickens/comments/rz1qgb/how_to_keep_water_from_freezing/",
+    "https://www.backyardchickens.com/threads/putting-bottles-of-salt-water-inside-waterers-to-keep-them-from-freezing-anyone-done-this.1147337/",
+    "https://www.backyardchickens.com/threads/salt-water-in-a-bottle-in-the-water-bucket-a-trial.1609269/",
+)
 
 
 VENT_URLS = (
