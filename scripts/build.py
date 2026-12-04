@@ -42,6 +42,7 @@ ALLOWED_KEYS = {
     "sitemap",
     "robots",
     "draft",
+    "related",
 }
 SCHEMAS = {"website", "webpage", "article"}
 BOOL_KEYS = {"nav", "affiliate", "sitemap", "draft"}
@@ -62,6 +63,10 @@ MONTHS = (
 )
 CHART_SLOT = '<div id="space-chart" data-chart="standard-run"></div>'
 GUIDE_INDEX_SLOT = '<div id="guide-index"></div>'
+HOME_ARTICLES_SLOT = '<div id="home-articles"></div>'
+SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+RELATED_MIN = 3
+RELATED_MAX = 4
 ATTR_RE = re.compile(
     r"(<[a-zA-Z][^>]*?\s(?:href|src)\s*=\s*)([\"'])(/[^\"']*)\2",
     re.IGNORECASE,
@@ -149,6 +154,24 @@ def normalize_meta(meta: dict, filename: str) -> dict:
         meta["nav_order"] = 100
     meta.setdefault("nav_label", meta["title"])
     meta.setdefault("robots", "noindex, follow" if public.endswith("404.html") else "index, follow")
+    if "related" in meta:
+        if meta["schema"] != "article":
+            raise BuildError(f"{filename}: related is only valid when schema is article")
+        slugs = [part.strip() for part in meta["related"].split(",")]
+        if any(slug == "" for slug in slugs):
+            raise BuildError(f"{filename}: related has an empty slug")
+        for slug in slugs:
+            if not SLUG_RE.fullmatch(slug):
+                raise BuildError(
+                    f"{filename}: related slug '{slug}' must be lowercase words separated by hyphens"
+                )
+        if len(slugs) != len(set(slugs)):
+            raise BuildError(f"{filename}: related lists a slug more than once")
+        if not RELATED_MIN <= len(slugs) <= RELATED_MAX:
+            raise BuildError(f"{filename}: related must list {RELATED_MIN} or {RELATED_MAX} articles")
+        if public.strip("/") in slugs:
+            raise BuildError(f"{filename}: related must not include this page")
+        meta["related"] = slugs
     meta["source"] = filename
     return meta
 
@@ -230,19 +253,98 @@ def assert_affiliate_markup(body: str, meta: dict) -> None:
             )
 
 
+def article_pages(pages: list[dict]) -> list[dict]:
+    """Published articles, oldest first. The guides index page is not an article."""
+    articles = [
+        page for page in pages if page.get("schema") == "article" and page.get("path") != "/guides/"
+    ]
+    articles.sort(key=lambda page: (page.get("published", ""), page.get("path", "")))
+    return articles
+
+
+def display_text(value: str, config: dict) -> str:
+    return html.escape(value.replace("[[site_name]]", config["siteName"]))
+
+
 def guide_index_html(pages: list[dict], config: dict) -> str:
     """List published articles. The guides page does not hand-write this."""
-    articles = [page for page in pages if page["schema"] == "article" and page["path"] != "/guides/"]
-    articles.sort(key=lambda page: (page["published"], page["path"]))
+    articles = article_pages(pages)
     items = []
     for page in articles:
-        title = html.escape(page["title"].replace("[[site_name]]", config["siteName"]))
-        description = html.escape(page["description"].replace("[[site_name]]", config["siteName"]))
+        title = display_text(page["title"], config)
+        description = display_text(page["description"], config)
         href = html.escape(page["path"], quote=True)
         items.append(f'<li><a href="{href}">{title}</a><p>{description}</p></li>')
     if not items:
         return '<p id="guide-index">No articles are published yet.</p>'
     return '<ul class="guide-index" id="guide-index">' + "".join(items) + "</ul>"
+
+
+def home_articles_html(pages: list[dict], config: dict) -> str:
+    """List every published article. The home page does not hand-write this."""
+    articles = article_pages(pages)
+    if not articles:
+        return '<p id="home-articles">No articles are published yet.</p>'
+    parts = []
+    for page in articles:
+        title = display_text(page["title"], config)
+        description = display_text(page["description"], config)
+        href = html.escape(page["path"], quote=True)
+        parts.append(f'<p><a href="{href}">{title}</a></p>\n<p>{description}</p>')
+    return '<div id="home-articles">\n' + "\n".join(parts) + "\n</div>"
+
+
+def related_articles(page: dict, pages: list[dict]) -> list[dict]:
+    """Other articles for the related-guides box.
+
+    An explicit `related` list is used in that order. Otherwise the newest
+    other articles are used. A page is never one of its own links.
+    """
+    source = page.get("source", page.get("path", "page"))
+    own = page["path"].strip("/")
+    by_slug = {item["path"].strip("/"): item for item in article_pages(pages)}
+    listed = page.get("related")
+    if listed:
+        chosen = []
+        seen: set[str] = set()
+        for slug in listed:
+            if slug in seen:
+                raise BuildError(f"{source}: related lists '{slug}' more than once")
+            seen.add(slug)
+            if slug == own:
+                raise BuildError(f"{source}: related must not include this page")
+            target = by_slug.get(slug)
+            if target is None:
+                raise BuildError(f"{source}: related slug '{slug}' is not another article")
+            chosen.append(target)
+        if not RELATED_MIN <= len(chosen) <= RELATED_MAX:
+            raise BuildError(f"{source}: related must list {RELATED_MIN} or {RELATED_MAX} articles")
+        return chosen
+    others = [item for item in article_pages(pages) if item["path"] != page["path"]]
+    others.sort(key=lambda item: item["path"])
+    others.sort(key=lambda item: item["published"], reverse=True)
+    return others[:RELATED_MAX]
+
+
+def related_guides_html(page: dict, pages: list[dict], config: dict) -> str:
+    if page["schema"] != "article":
+        return ""
+    chosen = related_articles(page, pages)
+    if not chosen:
+        return ""
+    base = config["basePath"]
+    items = []
+    for item in chosen:
+        title = display_text(item["title"], config)
+        href = html.escape(base + item["path"], quote=True)
+        items.append(f'<li><a href="{href}">{title}</a></li>')
+    return (
+        '<aside class="related" aria-labelledby="related-guides">'
+        '<h2 id="related-guides">Related guides</h2>'
+        "<ul>"
+        + "".join(items)
+        + "</ul></aside>"
+    )
 
 
 def prepare_body(
@@ -255,10 +357,16 @@ def prepare_body(
     assert_affiliate_markup(body, meta)
     if meta["path"] == "/guides/" and GUIDE_INDEX_SLOT not in body:
         raise BuildError(f"{meta['source']}: /guides/ must include {GUIDE_INDEX_SLOT}")
+    if meta["path"] == "/" and HOME_ARTICLES_SLOT not in body:
+        raise BuildError(f"{meta['source']}: / must include {HOME_ARTICLES_SLOT}")
     if GUIDE_INDEX_SLOT in body:
         if pages is None:
             raise BuildError(f"{meta['source']}: the guide index needs the built page list")
         body = body.replace(GUIDE_INDEX_SLOT, guide_index_html(pages, config), 1)
+    if HOME_ARTICLES_SLOT in body:
+        if pages is None:
+            raise BuildError(f"{meta['source']}: the home article list needs the built page list")
+        body = body.replace(HOME_ARTICLES_SLOT, home_articles_html(pages, config), 1)
     if CHART_SLOT in body:
         body = body.replace(CHART_SLOT, space_math.chart_html(guidelines), 1)
     if 'id="coop-calculator"' in body:
@@ -437,9 +545,10 @@ def render_page(page: dict, pages: list[dict], config: dict, layout: str, guidel
         "disclosure": disclosure_html(config) if page["affiliate"] else "",
         "updated": updated,
         "crumbs": breadcrumb_html(page, config),
+        "related": related_guides_html(page, pages, config),
         "content": content,
     }
-    html_tokens = {"json_ld", "nav", "footer", "disclosure", "updated", "crumbs"}
+    html_tokens = {"json_ld", "nav", "footer", "disclosure", "updated", "crumbs", "related"}
     content_html = tokens.pop("content")
     rendered = layout
     for key, value in tokens.items():
@@ -483,6 +592,9 @@ def build_site(root: Path = ROOT, out_dir: Path | None = None) -> Path:
     config = load_config(root)
     guidelines = space_math.load_guidelines(root / "data" / "space-guidelines.json")
     pages = load_pages(root)
+    for page in pages:
+        if page["schema"] == "article":
+            related_articles(page, pages)
     for required in ("/privacy/", "/affiliate-disclosure/"):
         if required not in {page["path"] for page in pages}:
             raise BuildError(f"missing required page {required}")
