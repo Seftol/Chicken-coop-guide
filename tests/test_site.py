@@ -409,7 +409,7 @@ process.stdout.write(JSON.stringify({
             r'data-hens="(\d+)" data-rate="(in\d+|cm\d+)">(\d+) (?:in|cm)<span class="metric">(\d+) (?:cm|in)</span>',
             page,
         )
-        self.assertEqual(len(cells), 19 * 9, len(cells))
+        self.assertEqual(len(cells), 19 * 8, len(cells))
         seen = set()
         for hens, rate, primary, secondary in cells:
             birds = int(hens)
@@ -426,7 +426,7 @@ process.stdout.write(JSON.stringify({
                 self.assertEqual(int(primary), cm, (hens, rate))
                 self.assertEqual(int(secondary), inches, (hens, rate))
             seen.add((birds, rate))
-        self.assertEqual(len(seen), 19 * 9)
+        self.assertEqual(len(seen), 19 * 8)
         node = shutil.which("node")
         if node is None:
             self.skipTest("node is not installed")
@@ -815,7 +815,6 @@ ROOST_RATES = {
     "in10": ("in", 10),
     "in12": ("in", 12),
     "cm15": ("cm", 15),
-    "cm25": ("cm", 25),
 }
 
 

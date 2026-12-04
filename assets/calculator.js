@@ -327,36 +327,6 @@
     return section("run-extension", "Run", "Extension outdoor-run rates", rows, [], intro);
   }
 
-  function runBhwt(bird, housing, n, data) {
-    if (housing === "indoor" || bird !== "standard") return null;
-    var bhwt = data.bhwt;
-    return section(
-      "run-bhwt",
-      "Run, British Hen Welfare Trust",
-      "Clear run floor for the hens the Trust rehomes",
-      [
-        m2(
-          "bhwt-excage",
-          bhwt.runExCageM2,
-          bhwt.runExCageM2,
-          n,
-          "British Hen Welfare Trust, for ex-caged hens. Clear floor only: do not count space under the coop or the space taken by drinkers and feeders. The Trust also wants these hens to be able to free-range when they can."
-        ),
-        m2(
-          "bhwt-other",
-          bhwt.runOtherM2,
-          bhwt.runOtherM2,
-          n,
-          "British Hen Welfare Trust, for hens from other farming systems. Same clear-floor rule. Not applied to the bantam or large-chicken choices: the Trust describes the hens it rehomes as medium-sized ex-commercial birds."
-        ),
-      ],
-      [
-        "These run areas are larger than the US extension run rates. Both are shown. A flock that free-ranges still needs an enclosure of this size, in the Trust's adoption rules, for the times the hens are shut in.",
-      ],
-      ""
-    );
-  }
-
   function auSection(bird, housing, n, data) {
     var au = data.rspcaAu;
     var total = auAreaM2(n, bird, data);
@@ -483,7 +453,6 @@
     var umn = data.umn;
     var uk = data.rspcaUk;
     var au = data.rspcaAu;
-    var bhwt = data.bhwt;
     var notes = [];
     var rows;
     if (bird === "bantam") {
@@ -504,7 +473,7 @@
         ),
       ];
       notes.push(
-        "Oregon State's 5–10 inches per bird is not split by size, except that Silkie roosts should be lower (about 1 foot off the floor), which is height rather than length. The British Hen Welfare Trust's 25 cm is for the medium-sized ex-commercial hens it rehomes, so it is not applied to bantams."
+        "Oregon State's 5–10 inches per bird is not split by size, except that Silkie roosts should be lower (about 1 foot off the floor), which is height rather than length."
       );
     } else if (bird === "large") {
       rows = [
@@ -534,7 +503,7 @@
         ),
       ];
       notes.push(
-        "Penn State says not to use perches for large, structured, or meaty breeds, because jumping down can injure legs and joints. RSPCA Australia disagrees in part: it still recommends perches for heavier chickens, at a lower height. This calculator does not pick a winner. Penn State's 6-inch standard-chicken roost and the Trust's 25 cm roost are not applied to this category."
+        "Penn State says not to use perches for large, structured, or meaty breeds, because jumping down can injure legs and joints. RSPCA Australia disagrees in part: it still recommends perches for heavier chickens, at a lower height. This calculator does not pick a winner. Penn State's 6-inch standard-chicken roost is not applied to this category."
       );
     } else {
       rows = [
@@ -569,16 +538,9 @@
           "cm",
           "RSPCA (UK) says from 15 cm per chicken. RSPCA Australia says at least 15 cm. The UK page also suggests a perch height of about 40 cm."
         ),
-        length(
-          "bhwt",
-          bhwt.roostCm,
-          n,
-          "cm",
-          "British Hen Welfare Trust adoption guidance: 25 cm of perch per hen, for the ex-commercial hens the Trust rehomes."
-        ),
       ];
       notes.push(
-        "The widest span here runs from Oregon State's low end (5 inches) to its high end (10 inches). The Trust's 25 cm is about 9.8 inches, inside that span. Fifteen centimetres is about 5.9 inches."
+        "The widest span here runs from Oregon State's low end (5 inches) to its high end (10 inches). Fifteen centimetres is about 5.9 inches."
       );
     }
     return section(
@@ -601,8 +563,6 @@
     if (housing === "indoor") sections.push(coopTableContext(bird, n, data));
     sections.push(coopRspcaUk(n, data));
     sections.push(runExtension(bird, housing, n, data));
-    var bhwt = runBhwt(bird, housing, n, data);
-    if (bhwt) sections.push(bhwt);
     sections.push(auSection(bird, housing, n, data));
     sections.push(nests(n, data));
     sections.push(roosts(bird, n, data));
