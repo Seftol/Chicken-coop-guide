@@ -5,7 +5,10 @@ Internal links must resolve. A missing page, asset, or fragment fails
 the run. External links are requested and reported. A definite 404 or
 410 fails the run. Timeouts, HTTP 403, and HTTP 429 are reported and
 do not fail the run, because many extension sites block automated
-clients while still loading in a browser.
+clients while still loading in a browser. Hosts in BOT_BLOCK_HOSTS
+drop or stall the checker the same way. A connection failure or
+timeout on that list is a warning, not a dead link. A 404 or 410
+from those hosts still fails the run.
 
     python3 scripts/build.py
     python3 scripts/linkcheck.py
@@ -34,6 +37,10 @@ USER_AGENT = (
 SKIP_SCHEMES = {"mailto", "tel", "javascript"}
 # These responses usually mean a bot wall or a temporary limit, not a dead URL.
 WARN_STATUSES = {401, 403, 408, 429, 500, 502, 503, 504}
+# These hosts reset or time out automated clients while the page still
+# loads in a browser. www.bhwt.org.uk (SiteGround) does that to this checker.
+# Match the registrable domain, so www and the bare host are both covered.
+BOT_BLOCK_HOSTS = frozenset({"bhwt.org.uk"})
 
 
 class LinkParser(HTMLParser):
@@ -160,6 +167,24 @@ def external_urls(dist: Path, base_url: str) -> list[str]:
     return found
 
 
+def is_bot_block_host(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower().rstrip(".")
+    return any(host == domain or host.endswith("." + domain) for domain in BOT_BLOCK_HOSTS)
+
+
+def connection_result(url: str, exc: BaseException) -> tuple[str, str]:
+    """Connection failures are warnings. Known bot-block hosts are labeled as such."""
+    if isinstance(exc, URLError) and not isinstance(exc, HTTPError):
+        detail = f"connection failed ({exc.reason})"
+    else:
+        detail = type(exc).__name__
+    if is_bot_block_host(url):
+        return ("warn", f"known bot-block ({detail}) {url}")
+    if isinstance(exc, URLError) and not isinstance(exc, HTTPError):
+        return ("warn", f"connection failed ({exc.reason}) {url}")
+    return ("warn", f"{type(exc).__name__} {url}")
+
+
 def fetch_status(url: str, timeout: float) -> tuple[str, str]:
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
@@ -173,8 +198,10 @@ def fetch_status(url: str, timeout: float) -> tuple[str, str]:
         if exc.code in {404, 410}:
             return ("fail", f"{exc.code} {url}")
         return ("warn", f"{exc.code} {url}")
-    except URLError as exc:
-        return ("warn", f"connection failed ({exc.reason}) {url}")
+    except OSError as exc:
+        # URLError, TimeoutError, and RemoteDisconnected are OSErrors.
+        # HTTPError is an OSError too and is handled above.
+        return connection_result(url, exc)
     except Exception as exc:  # noqa: BLE001 — report the failure, do not crash the run
         return ("warn", f"{type(exc).__name__} {url}")
 

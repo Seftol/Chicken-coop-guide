@@ -9,7 +9,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from email.message import Message
+from http.client import RemoteDisconnected
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -975,6 +980,48 @@ def hens_needed(eggs_per_week: int, daily_num: int, daily_den: int) -> int:
     numerator = eggs_per_week * daily_den
     denominator = 7 * daily_num
     return (numerator + denominator - 1) // denominator
+
+
+class LinkcheckBotBlockTests(unittest.TestCase):
+    """bhwt.org.uk drops this checker. That is a known block, not a dead page."""
+
+    URL = "https://www.bhwt.org.uk/adopt-hens/hen-setup/"
+
+    def test_domain_is_on_the_allowlist(self):
+        self.assertIn("bhwt.org.uk", linkcheck.BOT_BLOCK_HOSTS)
+        self.assertTrue(linkcheck.is_bot_block_host(self.URL))
+        self.assertTrue(linkcheck.is_bot_block_host("https://bhwt.org.uk/adopt-hens/hen-adoption-faqs/"))
+        self.assertFalse(linkcheck.is_bot_block_host("https://extension.umn.edu/example"))
+        self.assertFalse(linkcheck.is_bot_block_host("https://notbhwt.org.uk/page"))
+
+    def test_connection_failure_and_timeout_are_warnings(self):
+        errors = (
+            URLError("timed out"),
+            TimeoutError("timed out"),
+            RemoteDisconnected("Remote end closed connection without response"),
+        )
+        for exc in errors:
+            with self.subTest(exc=type(exc).__name__):
+                with patch("linkcheck.urlopen", side_effect=exc):
+                    kind, detail = linkcheck.fetch_status(self.URL, 1)
+                self.assertEqual(kind, "warn")
+                self.assertIn("known bot-block", detail)
+                self.assertIn(self.URL, detail)
+
+    def test_real_404_still_fails(self):
+        err = HTTPError(self.URL, 404, "Not Found", Message(), BytesIO(b""))
+        with patch("linkcheck.urlopen", side_effect=err):
+            kind, detail = linkcheck.fetch_status(self.URL, 1)
+        self.assertEqual(kind, "fail")
+        self.assertIn("404", detail)
+
+    def test_other_hosts_are_not_labeled_as_known_blocks(self):
+        url = "https://example.com/hens"
+        with patch("linkcheck.urlopen", side_effect=URLError("timed out")):
+            kind, detail = linkcheck.fetch_status(url, 1)
+        self.assertEqual(kind, "warn")
+        self.assertNotIn("known bot-block", detail)
+        self.assertIn("connection failed", detail)
 
 
 def urls_in(page: str) -> list[str]:
