@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -589,6 +590,146 @@ process.stdout.write(JSON.stringify({
             heat,
         )
 
+    def test_homepage_lists_every_article(self):
+        home = self.read("index.html")
+        for phrase in (
+            "A second page",
+            "A third page",
+            "A fourth page",
+            "four pages",
+            "The first question",
+        ):
+            self.assertNotIn(phrase, home, phrase)
+        self.assertIn("United States, the United Kingdom, Canada, or Australia", home)
+        self.assertIn("university extension services", home)
+        self.assertIn("This site does not keep chickens", home)
+        self.assertIn("Nothing here is a local law", home)
+        self.assertIn('<div id="home-articles">', home)
+        block = home.split('<div id="home-articles">', 1)[1].split("</div>", 1)[0]
+        articles = build.article_pages(build.load_pages(ROOT))
+        self.assertGreaterEqual(len(articles), 8)
+        base = self.config["basePath"]
+        for article in articles:
+            self.assertIn(f'href="{base}{article["path"]}"', block, article["path"])
+            self.assertIn(article["title"], block, article["title"])
+            self.assertIn(article["description"], block, article["path"])
+        for excluded in ("Privacy policy", "All guides", "Affiliate disclosure", "Page not found"):
+            self.assertNotIn(excluded, block)
+        titles = [article["title"] for article in articles]
+        for earlier, later in zip(titles, titles[1:]):
+            self.assertLess(block.index(earlier), block.index(later), (earlier, later))
+
+        pages = [
+            _article("Older guide", "The first article.", "/older/", "2026-01-02"),
+            _article("Same day, later path", "Sorted by path.", "/zeta/", "2026-01-02"),
+            _article("Newer [[site_name]]", "Uses [[site_name]] in the sentence.", "/newer/", "2026-03-01"),
+            _article("All guides", "Must not list itself.", "/guides/", "2026-01-01"),
+            {
+                "schema": "webpage",
+                "title": "About",
+                "description": "Not a guide.",
+                "path": "/about/",
+                "published": "2020-01-01",
+            },
+        ]
+        rendered = build.home_articles_html(pages, self.config)
+        name = self.config["siteName"]
+        self.assertIn(f"Newer {name}", rendered)
+        self.assertIn(f"Uses {name} in the sentence.", rendered)
+        self.assertNotIn("Not a guide.", rendered)
+        self.assertNotIn("Must not list itself.", rendered)
+        self.assertLess(rendered.index("Older guide"), rendered.index("Same day, later path"))
+        self.assertLess(rendered.index("Same day, later path"), rendered.index(f"Newer {name}"))
+        self.assertIn('href="/older/"', rendered)
+        meta = {"path": "/", "source": "index.html", "affiliate": False}
+        with self.assertRaises(build.BuildError):
+            build.prepare_body("<h1>Home</h1>", meta, self.config, self.guidelines, pages)
+
+    def test_related_guides_box(self):
+        pages = build.load_pages(ROOT)
+        articles = build.article_pages(pages)
+        self.assertGreaterEqual(len(articles), 8)
+        base = self.config["basePath"]
+        for article in articles:
+            self.assertIn("related", article, article["path"])
+            self.assertGreaterEqual(len(article["related"]), 3, article["path"])
+            self.assertLessEqual(len(article["related"]), 4, article["path"])
+            self.assertNotIn(article["path"].strip("/"), article["related"], article["path"])
+            relative = article["path"].strip("/") + "/index.html"
+            html_text = self.read(relative)
+            self.assertLess(html_text.index("<h1>"), html_text.index('class="related"'), article["path"])
+            self.assertLess(html_text.index('class="related"'), html_text.index("<footer"), article["path"])
+            box = html_text.split('<aside class="related"', 1)[1].split("</aside>", 1)[0]
+            self.assertIn("Related guides", box)
+            hrefs = re.findall(r'href="([^"]+)"', box)
+            self.assertEqual(
+                hrefs,
+                [f"{base}/{slug}/" for slug in article["related"]],
+                article["path"],
+            )
+            self.assertNotIn(article["path"], box)
+            self.assertEqual(box.count(f'href="{base}{article["path"]}"'), 0, article["path"])
+        for relative in (
+            "index.html",
+            "about/index.html",
+            "guides/index.html",
+            "privacy/index.html",
+            "affiliate-disclosure/index.html",
+            "404.html",
+        ):
+            self.assertNotIn('class="related"', self.read(relative), relative)
+
+        samples = [
+            _article("Oldest", "o", "/oldest/", "2026-01-01"),
+            _article("Middle", "m", "/middle/", "2026-02-01"),
+            _article("Same early", "a", "/alpha/", "2026-03-01"),
+            _article("Same late", "z", "/zeta/", "2026-03-01"),
+            _article("Newest", "n", "/newest/", "2026-04-01"),
+            _article("Current", "c", "/current/", "2026-01-15"),
+        ]
+        for page in samples:
+            page["source"] = "sample.html"
+            page["schema"] = "article"
+        current = samples[-1]
+        chosen = build.related_articles(current, samples)
+        self.assertEqual(
+            [page["path"] for page in chosen],
+            ["/newest/", "/alpha/", "/zeta/", "/middle/"],
+        )
+        box = build.related_guides_html(current, samples, self.config)
+        self.assertIn("Related guides", box)
+        self.assertIn(f'href="{base}/newest/"', box)
+        self.assertNotIn("/current/", box)
+        self.assertNotIn("Current", box)
+        explicit = dict(current, related=["oldest", "middle", "zeta"])
+        self.assertEqual(
+            [page["path"] for page in build.related_articles(explicit, samples)],
+            ["/oldest/", "/middle/", "/zeta/"],
+        )
+        with self.assertRaises(build.BuildError):
+            build.related_articles(dict(current, related=["current", "oldest", "middle"]), samples)
+        with self.assertRaises(build.BuildError):
+            build.related_articles(dict(current, related=["missing-slug", "oldest", "middle"]), samples)
+        with self.assertRaises(build.BuildError):
+            build.parse_frontmatter(_frontmatter(related="one, two"), "short.html")
+        with self.assertRaises(build.BuildError):
+            build.parse_frontmatter(
+                _frontmatter(related="sample-article, oldest, middle"),
+                "self.html",
+            )
+        with self.assertRaises(build.BuildError):
+            build.parse_frontmatter(
+                _frontmatter(schema="webpage", related="oldest, middle, newest"),
+                "page.html",
+            )
+
+    def test_every_article_has_at_least_three_inbound_links(self):
+        counts = inbound_anchor_counts(self.dist, self.config["basePath"])
+        articles = build.article_pages(build.load_pages(ROOT))
+        self.assertGreaterEqual(len(articles), 8)
+        for article in articles:
+            self.assertGreaterEqual(counts.get(article["path"], 0), 3, article["path"])
+
 
 EGG_RATES = {
     "uf-90": (9, 10),
@@ -621,6 +762,48 @@ def _article(title: str, description: str, path: str, published: str) -> dict:
         "path": path,
         "published": published,
     }
+
+
+def _frontmatter(schema: str = "article", related: str = "oldest, middle, newest") -> str:
+    return (
+        "---\n"
+        "title: Sample article\n"
+        "description: A page used to check related frontmatter.\n"
+        "path: /sample-article/\n"
+        "updated: 2026-12-04\n"
+        "published: 2026-12-04\n"
+        f"schema: {schema}\n"
+        f"related: {related}\n"
+        "---\n"
+        "<h1>Sample article</h1>\n"
+    )
+
+
+def inbound_anchor_counts(dist: Path, base_path: str) -> dict[str, int]:
+    """Count <a> elements on other pages whose path is each built page."""
+    counts: dict[str, int] = {}
+    pages: list[tuple[str, str]] = []
+    for html_path in sorted(dist.rglob("*.html")):
+        pages.append((linkcheck.page_url(html_path, dist), html_path.read_text(encoding="utf-8")))
+    known = {path for path, _text in pages}
+    for path in known:
+        counts[path] = 0
+    href_re = re.compile(r'<a\b[^>]*\bhref\s*=\s*(["\'])(.*?)\1', re.IGNORECASE)
+    for here, text in pages:
+        for _quote, href in href_re.findall(text):
+            target = _internal_path(href, base_path)
+            if target in known and target != here:
+                counts[target] += 1
+    return counts
+
+
+def _internal_path(href: str, base_path: str) -> str | None:
+    if base_path and (href == base_path or href.startswith(base_path + "/")):
+        href = href[len(base_path) :] or "/"
+    href = href.split("#", 1)[0].split("?", 1)[0]
+    if not href.startswith("/"):
+        return None
+    return href
 
 
 ROOST_RATES = {

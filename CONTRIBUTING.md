@@ -29,6 +29,7 @@ The block at the top of the file is `key: value`, one pair per line. It is not f
 | `sitemap` | no | `false` to omit the page. Default `true`. The 404 page is omitted. |
 | `robots` | no | Defaults to `index, follow`, or `noindex, follow` for `404.html`. |
 | `draft` | no | `true` skips the page. |
+| `related` | no | On an article only. Three or four other article slugs, separated by commas. See below. |
 
 Unknown keys fail the build. That is deliberate, so a typo is not ignored.
 
@@ -43,6 +44,20 @@ Use ordinary HTML after the frontmatter: one `h1`, then `h2` sections. The layou
 `/guides/` lists every published page whose `schema` is `article`. The build replaces `<div id="guide-index"></div>` on that page with each article’s title and description. Order is `published`, then `path`. Adding an article does not require an edit to `content/pages/guides.html`.
 
 The home page, about, privacy, affiliate disclosure, and the 404 page are not articles, so they are not listed. The template is not built. A draft is not built, so it is not listed. The guides page itself is `schema: webpage`. Do not hand-write the list, and do not put affiliate links on it.
+
+### Home page
+
+`/` lists the same articles. The build replaces `<div id="home-articles"></div>` with each article’s title and description, in the same order as `/guides/` (`published`, then `path`). Adding an article does not require an edit to the list. Do not write a count of pages into the introduction.
+
+### Related guides
+
+An article may name the guides that should follow it:
+
+```
+related: how-to-keep-chicken-water-from-freezing, how-much-ventilation-does-a-chicken-coop-need, why-chickens-stop-laying
+```
+
+Each slug is that page’s path without the slashes. Use three or four, and do not include the page itself. The build adds a Related guides box at the end of the article, before the footer. Omit `related` and the box links the newest other articles instead (`published`, newest first, then `path`). `related` on a page that is not an article fails the build.
 
 Internal links start at the site root, with no base path:
 
@@ -130,7 +145,8 @@ Read the warning lines. A warning is not proof the URL is alive. Open it.
 - `sitemap.xml` and `robots.txt` (generated)
 - canonical URLs, Open Graph tags, and JSON-LD (generated from the frontmatter and `site.config.json`)
 - the header and footer (edit `layout/base.html` only when the chrome itself should change)
-- the list on `/guides/` (generated from `schema: article` pages)
+- the list on `/guides/` and the article list on `/` (generated from `schema: article` pages)
+- the Related guides box on each article (generated from `related`, or from the newest other articles)
 
 ## 7. Before you finish
 
