@@ -765,6 +765,7 @@ def chart_html(data: dict | None = None) -> str:
     bantam = data["psu"]["birds"]["bantam"]
     large = data["psu"]["birds"]["large"]
     small = f"""
+<div class="table-scroll" tabindex="0" aria-label="Penn State bantam and large-chicken minimums">
 <table class="rates">
   <caption>Penn State per-bird minimums for the sizes that are not in the long chart. Other publications do not publish this three-way split.</caption>
   <thead>
@@ -790,6 +791,7 @@ def chart_html(data: dict | None = None) -> str:
     </tr>
   </tbody>
 </table>
+</div>
 """
     return f"""
 <div class="table-scroll" tabindex="0" aria-label="Coop and run chart, scroll sideways on a small screen">
