@@ -24,6 +24,11 @@
     "blogM2Low": 2,
     "blogM2High": 3.5
   },
+  "bhwt": {
+    "runExCageM2": 1,
+    "runOtherM2": 2,
+    "roostCm": 25
+  },
   "osu": {
     "withOutdoorSqft": 3,
     "indoorLow": 8,
@@ -105,6 +110,14 @@
     {
       "id": "rspca-au-blog",
       "url": "https://www.rspca.org.au/latest-news/blog/more-caring-chooks-room-spread-their-wings/"
+    },
+    {
+      "id": "bhwt-setup",
+      "url": "https://www.bhwt.org.uk/adopt-hens/hen-setup/"
+    },
+    {
+      "id": "bhwt-faq",
+      "url": "https://www.bhwt.org.uk/adopt-hens/hen-adoption-faqs/"
     },
     {
       "id": "parry-sound",

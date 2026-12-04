@@ -134,6 +134,9 @@ def compute(bird: str, housing: str, n: int, data: dict | None = None) -> dict:
         sections.append(_coop_table_context(bird, n, data))
     sections.append(_coop_rspca_uk(n, data))
     sections.append(_run_extension(bird, housing, n, data))
+    bhwt = _run_bhwt(bird, housing, n, data)
+    if bhwt is not None:
+        sections.append(bhwt)
     sections.append(_au_section(bird, housing, n, data))
     sections.append(_nests(n, data))
     sections.append(_roosts(bird, n, data))
@@ -392,6 +395,36 @@ def _run_extension(bird, housing, n, data):
     )
 
 
+def _run_bhwt(bird, housing, n, data):
+    if housing == "indoor" or bird != "standard":
+        return None
+    bhwt = data["bhwt"]
+    return _section(
+        "run-bhwt",
+        "Run, British Hen Welfare Trust",
+        "Clear run floor for the hens the Trust rehomes",
+        [
+            _m2(
+                "bhwt-excage",
+                bhwt["runExCageM2"],
+                bhwt["runExCageM2"],
+                n,
+                "British Hen Welfare Trust, for ex-caged hens. Clear floor only: do not count space under the coop or the space taken by drinkers and feeders. The Trust also wants these hens to be able to free-range when they can.",
+            ),
+            _m2(
+                "bhwt-other",
+                bhwt["runOtherM2"],
+                bhwt["runOtherM2"],
+                n,
+                "British Hen Welfare Trust, for hens from other farming systems. Same clear-floor rule. Not applied to the bantam or large-chicken choices: the Trust describes the hens it rehomes as medium-sized ex-commercial birds.",
+            ),
+        ],
+        notes=[
+            "These run areas are larger than the US extension run rates. Both are shown. A flock that free-ranges still needs an enclosure of this size, in the Trust's adoption rules, for the times the hens are shut in."
+        ],
+    )
+
+
 def _au_section(bird, housing, n, data):
     au = data["rspcaAu"]
     total = au_area_m2(n, bird, data)
@@ -523,6 +556,7 @@ def _roosts(bird, n, data):
     umn = data["umn"]
     uk = data["rspcaUk"]
     au = data["rspcaAu"]
+    bhwt = data["bhwt"]
     notes = []
     if bird == "bantam":
         rows = [
@@ -542,7 +576,7 @@ def _roosts(bird, n, data):
             ),
         ]
         notes.append(
-            "Oregon State's 5–10 inches per bird is not split by size, except that Silkie roosts should be lower (about 1 foot off the floor), which is height rather than length."
+            "Oregon State's 5–10 inches per bird is not split by size, except that Silkie roosts should be lower (about 1 foot off the floor), which is height rather than length. The British Hen Welfare Trust's 25 cm is for the medium-sized ex-commercial hens it rehomes, so it is not applied to bantams."
         )
     elif bird == "large":
         rows = [
@@ -571,7 +605,7 @@ def _roosts(bird, n, data):
             ),
         ]
         notes.append(
-            "Penn State says not to use perches for large, structured, or meaty breeds, because jumping down can injure legs and joints. RSPCA Australia disagrees in part: it still recommends perches for heavier chickens, at a lower height. This calculator does not pick a winner. Penn State's 6-inch standard-chicken roost is not applied to this category."
+            "Penn State says not to use perches for large, structured, or meaty breeds, because jumping down can injure legs and joints. RSPCA Australia disagrees in part: it still recommends perches for heavier chickens, at a lower height. This calculator does not pick a winner. Penn State's 6-inch standard-chicken roost and the Trust's 25 cm roost are not applied to this category."
         )
     else:
         rows = [
@@ -605,9 +639,16 @@ def _roosts(bird, n, data):
                 "cm",
                 "RSPCA (UK) says from 15 cm per chicken. RSPCA Australia says at least 15 cm. The UK page also suggests a perch height of about 40 cm.",
             ),
+            _length(
+                "bhwt",
+                bhwt["roostCm"],
+                n,
+                "cm",
+                "British Hen Welfare Trust adoption guidance: 25 cm of perch per hen, for the ex-commercial hens the Trust rehomes.",
+            ),
         ]
         notes.append(
-            "The widest span here runs from Oregon State's low end (5 inches) to its high end (10 inches). Fifteen centimetres is about 5.9 inches."
+            "The widest span here runs from Oregon State's low end (5 inches) to its high end (10 inches). The Trust's 25 cm is about 9.8 inches, inside that span. Fifteen centimetres is about 5.9 inches."
         )
     return _section(
         "roosts",
@@ -708,6 +749,7 @@ def chart_html(data: dict | None = None) -> str:
         psu = psu_nests(birds, data)
         psu_in = standard["roostIn"] * birds
         osu_in = data["osu"]["roostHighIn"] * birds
+        bhwt_cm = data["bhwt"]["roostCm"] * birds
         fitting_rows.append(
             "<tr>"
             f"<th scope=\"row\">{birds}</th>"
@@ -716,6 +758,7 @@ def chart_html(data: dict | None = None) -> str:
             f"<td>{psu}</td>"
             f"<td>{_length_cell(psu_in, psu_in * inch_to_cm, 'in')}</td>"
             f"<td>{_length_cell(osu_in, osu_in * inch_to_cm, 'in')}</td>"
+            f"<td>{_length_cell(bhwt_cm / inch_to_cm, bhwt_cm, 'cm')}</td>"
             "</tr>"
         )
 
@@ -766,7 +809,7 @@ def chart_html(data: dict | None = None) -> str:
 <p class="scroll-hint">On a small screen, scroll the tables sideways. The first column is the flock size.</p>
 <div class="table-scroll" tabindex="0" aria-label="Nest and roost chart">
 <table class="chart">
-  <caption>Nest boxes and roost length for the same standard hens. Nest columns are separate rules, not a range to add. The 10-inch roost is the top of Oregon State's 5–10 inch range.</caption>
+  <caption>Nest boxes and roost length for the same standard hens. Nest columns are separate rules, not a range to add. The 10-inch roost is the top of Oregon State's 5–10 inch range. The 25 cm roost is the British Hen Welfare Trust figure.</caption>
   <thead>
     <tr>
       <th scope="col">Birds</th>
@@ -775,6 +818,7 @@ def chart_html(data: dict | None = None) -> str:
       <th scope="col">Nests, Penn State rule</th>
       <th scope="col">Roost, 6 in (Penn State)</th>
       <th scope="col">Roost, 10 in (Oregon State high)</th>
+      <th scope="col">Roost, 25 cm (BHWT)</th>
     </tr>
   </thead>
   <tbody>

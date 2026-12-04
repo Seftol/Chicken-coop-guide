@@ -31,6 +31,7 @@
     { id: "in10", inches: 10, name: "10 inches per bird (high end of the printed ranges)" },
     { id: "in12", inches: 12, name: "Kentucky ASC-246, 12 inches per chicken" },
     { id: "cm15", cm: 15, name: "15 centimetres per bird" },
+    { id: "cm25", cm: 25, name: "British Hen Welfare Trust, 25 centimetres per hen" },
   ];
 
   function rateById(id) {
