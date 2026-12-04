@@ -114,6 +114,52 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("18.58 m²", guide)
         self.assertIn("Penn State per-bird minimums", guide)
 
+    def test_coop_dimensions_examples(self):
+        guide = self.read("coop-and-run-size/index.html")
+        title = "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)"
+        description = (
+            "Chicken coop dimensions for 2–20 hens, in feet and metres, "
+            "with rounded examples from published allowances that disagree, "
+            "plus run, nest, and roost space."
+        )
+        self.assertIn(f"<title>{title} — {self.config['siteName']}</title>", guide)
+        self.assertIn(f'<meta name="description" content="{description}">', guide)
+        self.assertEqual(guide.count("<h1>Chicken coop dimensions: how big should a coop be?</h1>"), 1)
+        self.assertIn(f'"headline": "{title}"', guide)
+        self.assertIn('"dateModified": "2026-12-04"', guide)
+        self.assertIn('<time datetime="2026-12-04">4 December 2026</time>', guide)
+        self.assertIn('id="dimensions"', guide)
+        self.assertIn("Example coop dimensions", guide)
+        self.assertIn("rounded examples, not a standard", guide)
+        self.assertIn("Penn State laying-hen minimum", guide)
+        self.assertIn("Interior height, roost length, nest boxes, and ventilation also matter", guide)
+        self.assertIn("<strong>Also check:</strong>", guide)
+        base = self.config["basePath"]
+        for path in (
+            "/how-much-roost-space-per-chicken/",
+            "/how-many-nesting-boxes-per-chicken/",
+            "/how-much-ventilation-does-a-chicken-coop-need/",
+        ):
+            self.assertIn(f'href="{base}{path}"', guide)
+        for figure in (
+            "4.5 sq ft",
+            "0.42 m²",
+            "3 ft × 1.5 ft",
+            "2.5 ft × 2 ft",
+            "0.5 sq ft over",
+            "36 sq ft",
+            "3.34 m²",
+            "6 ft × 6 ft",
+            "0.4645152",
+            "0.55741824",
+        ):
+            self.assertIn(figure, guide, figure)
+        self.assertIn('id="coop-calculator"', guide)
+        self.assertIn('id="chart"', guide)
+        sitemap = self.read("sitemap.xml")
+        block = sitemap.split(f"{self.config['baseUrl']}/coop-and-run-size/", 1)[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-04</lastmod>", block)
+
     def test_calculator_sources_are_linked(self):
         guide = self.read("coop-and-run-size/index.html")
         for source in self.guidelines["sources"]:
@@ -135,12 +181,12 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn(f'<a href="{base}/guides/" aria-current="page">Guides</a>', page)
         listing = page.split('<ul class="guide-index" id="guide-index">', 1)[1].split("</ul>", 1)[0]
         titles = (
-            "How much space do chickens need?",
+            "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)",
             "Why did my chickens stop laying? A checklist with sources",
             "How many chickens do I need for eggs? A calculator with sources",
         )
         blurbs = (
-            "Coop floor, run area, nest boxes, and roost length for backyard chickens",
+            "Chicken coop dimensions for 2–20 hens, in feet and metres",
             "A checklist for backyard keepers whose hens stop laying",
             "Work out how many hens you need for the eggs your household eats",
         )
