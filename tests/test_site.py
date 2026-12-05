@@ -24,6 +24,21 @@ import linkcheck  # noqa: E402
 import space_math  # noqa: E402
 
 
+def require_node(test: unittest.TestCase) -> str:
+    """Return node. Skip when it is missing on a local run. Fail when CI is set."""
+    import os
+
+    node = shutil.which("node")
+    if node is not None:
+        return node
+    if os.environ.get("CI"):
+        test.fail(
+            "node is not installed. Calculator parity tests fail in CI instead of skipping, "
+            "because a skip counts as a pass. Install Node, or unset CI to skip on a local run."
+        )
+    test.skipTest("node is not installed")
+
+
 class SiteBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -286,9 +301,7 @@ class SiteBuildTests(unittest.TestCase):
         return rendered
 
     def test_calculator_matches_python(self):
-        node = shutil.which("node")
-        if node is None:
-            self.skipTest("node is not installed")
+        node = require_node(self)
         script = r"""
 const fs = require("fs");
 const calc = require(process.env.CALC_JS);
@@ -392,9 +405,7 @@ process.stdout.write(JSON.stringify(cases));
                 ("6", "ncsu-50"),
             },
         )
-        node = shutil.which("node")
-        if node is None:
-            self.skipTest("node is not installed")
+        node = require_node(self)
         script = r"""
 const calc = require(process.env.EGG_JS);
 const rates = calc.RATES.map((rate) => ({
@@ -478,9 +489,7 @@ process.stdout.write(JSON.stringify({
                 self.assertEqual(int(secondary), inches, (hens, rate))
             seen.add((birds, rate))
         self.assertEqual(len(seen), 19 * 9)
-        node = shutil.which("node")
-        if node is None:
-            self.skipTest("node is not installed")
+        node = require_node(self)
         script = r"""
 const calc = require(process.env.ROOST_JS);
 const samples = [];
@@ -555,9 +564,7 @@ process.stdout.write(JSON.stringify({
         guide = self.read("guides/index.html")
         self.assertIn("How much ventilation does a chicken coop need?", guide)
         self.assertIn("Common vent rules differ by 60 times and by 150 times.", guide)
-        node = shutil.which("node")
-        if node is None:
-            self.skipTest("node is not installed")
+        node = require_node(self)
         script = r"""
 const calc = require(process.env.VENT_JS);
 const cases = [
