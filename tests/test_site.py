@@ -49,21 +49,13 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("nav: false", front)
 
     def test_pages_exist(self):
-        for relative in (
-            "index.html",
-            "about/index.html",
-            "privacy/index.html",
-            "affiliate-disclosure/index.html",
-            "coop-and-run-size/index.html",
-            "guides/index.html",
-            "404.html",
-            "sitemap.xml",
-            "robots.txt",
-            "assets/site.css",
-            "assets/calculator.js",
-            ".nojekyll",
-        ):
-            self.assertTrue((self.dist / relative).exists(), relative)
+        expected = expected_built_paths(ROOT)
+        actual = {
+            path.relative_to(self.dist).as_posix()
+            for path in self.dist.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(actual, expected)
 
     def test_base_path_and_canonical(self):
         base = self.config["basePath"]
@@ -1077,6 +1069,24 @@ class LinkcheckBotBlockTests(unittest.TestCase):
         self.assertEqual(kind, "warn")
         self.assertNotIn("known bot-block", detail)
         self.assertIn("connection failed", detail)
+
+
+def expected_built_paths(root: Path = ROOT) -> set[str]:
+    """Built paths from published pages, asset files, and generated root files."""
+    paths = {
+        build.output_relative(page["path"]).as_posix()
+        for page in build.load_pages(root)
+    }
+    assets = root / "assets"
+    if assets.is_dir():
+        for path in assets.rglob("*"):
+            if path.is_file():
+                paths.add(path.relative_to(root).as_posix())
+    paths.update({"sitemap.xml", "robots.txt", ".nojekyll"})
+    cname = str(build.load_config(root).get("cname", "")).strip()
+    if cname:
+        paths.add("CNAME")
+    return paths
 
 
 def urls_in(page: str) -> list[str]:
