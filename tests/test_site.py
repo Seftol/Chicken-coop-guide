@@ -39,6 +39,15 @@ class SiteBuildTests(unittest.TestCase):
     def read(self, relative: str) -> str:
         return (self.dist / relative).read_text(encoding="utf-8")
 
+    def test_page_template_defaults_nav_to_false(self):
+        path = ROOT / "content" / "pages" / "_template.html"
+        text = path.read_text(encoding="utf-8")
+        front = text.split("\n---\n", 1)[0]
+        self.assertNotIn("nav: true", front)
+        meta, _body = build.parse_frontmatter(text, path.name)
+        self.assertFalse(meta["nav"])
+        self.assertIn("nav: false", front)
+
     def test_pages_exist(self):
         for relative in (
             "index.html",
