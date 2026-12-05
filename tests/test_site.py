@@ -657,6 +657,11 @@ process.stdout.write(JSON.stringify({
             "A fourth page",
             "four pages",
             "The first question",
+            "how much coop and run the birds need",
+            "The articles below also include",
+            "checklist for hens that have stopped laying",
+            "how many hens a household needs for the eggs it eats",
+            "heating a coop in winter",
         ):
             self.assertNotIn(phrase, home, phrase)
         self.assertIn("United States, the United Kingdom, Canada, or Australia", home)
