@@ -1,6 +1,6 @@
 # Backyard Coop Guide
 
-A small static site about backyard chicken housing: coop and run size first, with flock planning and egg laying to follow. Figures are taken from public sources and shown in imperial and metric units. The site does not keep chickens and does not claim to have tested products.
+A small static site of guides to backyard chicken housing. Published guides cover coop and run size, flock planning, egg laying, winter heat, frozen waterers, ventilation, roost space, and nesting boxes. Figures are taken from public sources and shown in imperial and metric units. The site does not keep chickens and does not claim to have tested products.
 
 The working name is **Backyard Coop Guide**. It lives in [`site.config.json`](site.config.json) as `siteName` and is used for the header, the page titles, the footer, and structured data. Page sentences that should use the same name contain `[[site_name]]`.
 
@@ -26,7 +26,7 @@ Open the preview at the URL the server prints, which includes `/Chicken-coop-gui
 | `site.config.json` | Site name, canonical origin, base path, repository URL |
 | `content/pages/` | One HTML file per page, with frontmatter |
 | `layout/base.html` | Shared header, footer, and meta tags |
-| `assets/` | CSS, the calculator script, the favicon |
+| `assets/` | CSS, calculator scripts for space, eggs, roosts, and ventilation, and the favicon |
 | `data/space-guidelines.json` | Numeric inputs for the space calculator |
 | `scripts/build.py` | Writes `dist/` |
 | `scripts/preview.py` | Local server at the real base path |
