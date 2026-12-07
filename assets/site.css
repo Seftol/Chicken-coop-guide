@@ -382,6 +382,16 @@ figcaption {
   color: var(--ink);
 }
 
+.field input[type="range"] {
+  width: min(100%, 22rem);
+  accent-color: var(--green);
+  margin-top: 0.35rem;
+}
+
+.cut-readout {
+  font-variant-numeric: tabular-nums;
+}
+
 .hint {
   color: var(--muted);
   font-size: 0.95rem;

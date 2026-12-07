@@ -609,6 +609,122 @@ process.stdout.write(JSON.stringify({
             expected = vent_snapshot(item["floor"], item["unit"], item["birds"])
             self.assertEqual(item["snap"], expected, (item["floor"], item["unit"], item["birds"]))
 
+    def test_feed_page_and_calculator(self):
+        import os
+
+        page = self.read("how-much-do-chickens-eat/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="bags"', page)
+        self.assertIn('id="feed-calculator"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/feed-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("113.3980925", page)
+        self.assertIn("0.7937866475", page)
+        self.assertIn("116.638038", page)
+        self.assertIn("155.517384", page)
+        self.assertIn("22.6796185", page)
+        self.assertIn("55.115565546219395", page)
+        self.assertIn("55.12", page)
+        self.assertIn("66.67", page)
+        self.assertIn("14.70", page)
+        self.assertIn("not a bantam allowance", page)
+        self.assertNotIn("we tested", page.lower())
+        for url in FEED_URLS:
+            self.assertIn(url, page, url)
+        for path in (
+            "/how-many-chickens-for-eggs/",
+            "/coop-and-run-size/",
+            "/why-chickens-stop-laying/",
+            "/why-chickens-stop-laying/#feed",
+            "/how-to-keep-chicken-water-from-freezing/",
+            "/do-chickens-need-heat-in-winter/",
+            "/do-chickens-need-heat-in-winter/#feed",
+        ):
+            self.assertIn(f'href="{self.config["basePath"]}{path}"', page)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-much-do-chickens-eat/",
+            sitemap,
+        )
+        block = sitemap.split(f"{self.config['baseUrl']}/how-much-do-chickens-eat/", 1)[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-07</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How much do chickens eat? Feed per hen per day, week and bag (with calculator)",
+            guide,
+        )
+        self.assertIn("how long a bag lasts for a small flock", guide)
+        for relative in (
+            "why-chickens-stop-laying/index.html",
+            "do-chickens-need-heat-in-winter/index.html",
+            "how-to-keep-chicken-water-from-freezing/index.html",
+            "how-many-chickens-for-eggs/index.html",
+        ):
+            self.assertIn(
+                f'href="{self.config["basePath"]}/how-much-do-chickens-eat/"',
+                self.read(relative),
+                relative,
+            )
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.FEED_JS);
+const cases = [
+  [4, "standard", "50", "lb", 0],
+  [3, "standard", "50", "lb", 0],
+  [6, "standard", "40", "lb", 0],
+  [12, "standard", "20", "kg", 0],
+  [4, "standard", "25", "kg", 0],
+  [10, "standard", "50", "lb", 0],
+  [4, "bantam", "50", "lb", 0],
+  [4, "heavy", "50", "lb", 0],
+  [4, "standard", "50", "lb", 20],
+  [8, "heavy", "25", "kg", 10],
+];
+const snaps = cases.map(([birds, type, bag, unit, cut]) => {
+  const model = calc.plan(birds, type, bag, unit, cut);
+  return { birds, type, bag, unit, cut, snap: calc.snapshot(model) };
+});
+const rendered = {
+  bantam: calc.render(calc.plan(4, "bantam", "50", "lb", 0)),
+  heavy: calc.render(calc.plan(4, "heavy", "50", "lb", 0)),
+  cut: calc.render(calc.plan(4, "standard", "50", "lb", 20)),
+};
+process.stdout.write(JSON.stringify({
+  snaps,
+  rendered,
+  bad: [
+    calc.plan(0, "standard", "50", "lb", 0).error ? "birds" : "accepted-birds",
+    calc.plan(41, "standard", "50", "lb", 0).error ? "birds-high" : "accepted-high",
+    calc.plan(4, "standard", "0", "lb", 0).error ? "zero" : "accepted-zero",
+    calc.plan(4, "standard", "1.2345", "lb", 0).error ? "places" : "accepted-places",
+    calc.plan(4, "standard", "50", "lb", 7).error ? "cut" : "accepted-cut",
+    calc.plan(4, "nope", "50", "lb", 0).error ? "type" : "accepted-type",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "FEED_JS": str(ROOT / "assets" / "feed-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["bad"],
+            ["birds", "birds-high", "zero", "places", "cut", "type"],
+        )
+        self.assertIn("not a bantam allowance", payload["rendered"]["bantam"])
+        self.assertIn("12/35", payload["rendered"]["heavy"])
+        self.assertIn("your estimate", payload["rendered"]["cut"])
+        for item in payload["snaps"]:
+            expected = feed_snapshot(item["birds"], item["type"], item["bag"], item["unit"], item["cut"])
+            self.assertEqual(item["snap"], expected, (item["birds"], item["type"], item["bag"], item["unit"], item["cut"]))
+
     def test_freezing_water_page(self):
         page = self.read("how-to-keep-chicken-water-from-freezing/index.html")
         self.assertEqual(page.count("<h1>"), 1)
@@ -908,6 +1024,55 @@ WATER_URLS = (
     "https://www.backyardchickens.com/threads/putting-bottles-of-salt-water-inside-waterers-to-keep-them-from-freezing-anyone-done-this.1147337/",
     "https://www.backyardchickens.com/threads/salt-water-in-a-bottle-in-the-water-bucket-a-trial.1609269/",
 )
+
+
+FEED_URLS = (
+    "https://publications.mgcafe.uky.edu/files/ASC191.pdf",
+    "https://extension.rutgers.edu/fs148",
+    "https://www.bhwt.org.uk/feeding-your-hens/",
+    "https://extension.oregonstate.edu/catalog/pnw-477-how-feed-your-laying-hens",
+)
+
+
+def feed_snapshot(birds: int, bird_type: str, bag_raw: str, unit: str, cut: int) -> dict:
+    """Match assets/feed-calculator.js plan/snapshot for a valid input."""
+    from fractions import Fraction
+
+    if bird_type == "heavy":
+        rate = Fraction(12, 35)
+    elif bird_type in ("standard", "bantam"):
+        rate = Fraction(1, 4)
+    else:
+        raise AssertionError(bird_type)
+    purchased = rate * Fraction(100 - cut, 100)
+    flock_daily = purchased * birds
+    bag = Fraction(bag_raw)
+    if unit == "lb":
+        bag_lb = bag
+    elif unit == "kg":
+        bag_lb = bag * Fraction(100000000, 45359237)
+    else:
+        raise AssertionError(unit)
+    days = bag_lb / flock_daily
+    purchased_g = purchased * Fraction(45359237, 100000)
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "type": bird_type,
+        "birds": str(birds),
+        "cut": str(cut),
+        "bantamUsesStandard": bird_type == "bantam",
+        "rate": pair(rate),
+        "purchased": pair(purchased),
+        "purchasedG": pair(purchased_g),
+        "flockDaily": pair(flock_daily),
+        "days": pair(days),
+        "daysText": vent_format_amount(days),
+        "purchasedText": vent_format_amount(purchased),
+        "purchasedGText": vent_format_amount(purchased_g),
+    }
 
 
 VENT_URLS = (
