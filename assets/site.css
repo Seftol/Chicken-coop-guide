@@ -362,7 +362,8 @@ figcaption {
   margin-top: 0.85rem;
 }
 
-.field input[type="number"] {
+.field input[type="number"],
+.field input[type="text"] {
   font: inherit;
   width: min(100%, 8rem);
   min-height: 44px;
