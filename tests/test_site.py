@@ -903,6 +903,120 @@ process.stdout.write(JSON.stringify({
                 "page.html",
             )
 
+    def test_mesh_page_and_calculator(self):
+        import os
+        from fractions import Fraction
+
+        page = self.read("hardware-cloth-vs-chicken-wire/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="example"', page)
+        self.assertIn('id="mesh-calculator"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/mesh-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("620 square feet", page)
+        self.assertIn("57.5998848", page)
+        self.assertIn("155 linear feet", page)
+        self.assertIn("47.244", page)
+        self.assertIn("30.48", page)
+        self.assertIn("0.635", page)
+        self.assertIn("1.27", page)
+        self.assertNotIn("we tested", page.lower())
+        for url in MESH_URLS:
+            self.assertIn(url, page, url)
+        for path in (
+            "/coop-and-run-size/",
+            "/how-much-ventilation-does-a-chicken-coop-need/",
+        ):
+            self.assertIn(f'href="{self.config["basePath"]}{path}"', page)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/hardware-cloth-vs-chicken-wire/",
+            sitemap,
+        )
+        block = sitemap.split(f"{self.config['baseUrl']}/hardware-cloth-vs-chicken-wire/", 1)[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-09</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "Hardware cloth vs chicken wire: which mesh actually keeps predators out?",
+            guide,
+        )
+        self.assertIn("which hole sizes they print", guide)
+        home = self.read("index.html")
+        self.assertIn(f'href="{self.config["basePath"]}/hardware-cloth-vs-chicken-wire/"', home)
+        for relative in (
+            "how-much-ventilation-does-a-chicken-coop-need/index.html",
+            "coop-and-run-size/index.html",
+        ):
+            self.assertIn(
+                f'href="{self.config["basePath"]}/hardware-cloth-vs-chicken-wire/"',
+                self.read(relative),
+                relative,
+            )
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.MESH_JS);
+const cases = [
+  ["20", "10", "6", "ft", "12", true, "4", "50"],
+  ["20", "10", "6", "ft", "12", false, "4", "50"],
+  ["20", "10", "6", "ft", "20", true, "4", "50"],
+  ["6", "3", "2", "m", "30", true, "1", "25"],
+  ["1", "1", "1", "ft", "1", false, "3", "10"],
+  ["8.5", "4.25", "6", "ft", "0", true, "3", "100"],
+];
+const snaps = cases.map(([length, width, height, unit, apron, roof, rollWidth, rollLength]) => {
+  const model = calc.plan(length, width, height, unit, apron, roof, rollWidth, rollLength);
+  return { length, width, height, unit, apron, roof, rollWidth, rollLength, snap: calc.snapshot(model) };
+});
+const rendered = calc.render(calc.plan("20", "10", "6", "ft", "12", true, "4", "50"));
+process.stdout.write(JSON.stringify({
+  snaps,
+  rendered,
+  bad: [
+    calc.plan("0", "10", "6", "ft", "12", true, "4", "50").error ? "zero" : "accepted-zero",
+    calc.plan("20", "10", "6", "ft", "12", true, "4", "0").error ? "roll" : "accepted-roll",
+    calc.plan("20", "10", "6", "yards", "12", true, "4", "50").error ? "unit" : "accepted-unit",
+    calc.plan("1.2345", "10", "6", "ft", "12", true, "4", "50").error ? "places" : "accepted-places",
+    calc.plan("20", "10", "6", "ft", "97", true, "4", "50").error ? "apron" : "accepted-apron",
+    calc.plan("501", "10", "6", "ft", "12", true, "4", "50").error ? "dim" : "accepted-dim",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "MESH_JS": str(ROOT / "assets" / "mesh-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["bad"],
+            ["zero", "roll", "unit", "places", "apron", "dim"],
+        )
+        self.assertIn("620", payload["rendered"])
+        self.assertIn("4.", payload["rendered"])
+        self.assertIn("Overlaps", payload["rendered"])
+        for item in payload["snaps"]:
+            expected = mesh_snapshot(
+                item["length"],
+                item["width"],
+                item["height"],
+                item["unit"],
+                item["apron"],
+                item["roof"],
+                item["rollWidth"],
+                item["rollLength"],
+            )
+            self.assertEqual(
+                item["snap"],
+                expected,
+                (item["length"], item["width"], item["height"], item["unit"], item["apron"], item["roof"]),
+            )
+
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
         articles = build.article_pages(build.load_pages(ROOT))
@@ -1032,6 +1146,81 @@ FEED_URLS = (
     "https://www.bhwt.org.uk/feeding-your-hens/",
     "https://extension.oregonstate.edu/catalog/pnw-477-how-feed-your-laying-hens",
 )
+
+
+MESH_URLS = (
+    "https://poultry.extension.org/articles/poultry-management/predator-management-for-small-and-backyard-poultry-flocks/",
+    "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/ID245.pdf",
+    "https://www.extension.umd.edu/resource/identifying-and-preventing-poultry-predators-mid-atlantic-region-1",
+    "https://extension.colostate.edu/resource/chickens-and-predators/",
+    "https://extension.okstate.edu/fact-sheets/protecting-small-poultry-flocks-from-predators",
+)
+
+
+def mesh_snapshot(
+    length_raw: str,
+    width_raw: str,
+    height_raw: str,
+    unit: str,
+    apron_raw: str,
+    roof: bool,
+    roll_width_raw: str,
+    roll_length_raw: str,
+) -> dict:
+    """Match assets/mesh-calculator.js plan/snapshot for a valid input."""
+    from fractions import Fraction
+
+    length = Fraction(length_raw)
+    width = Fraction(width_raw)
+    height = Fraction(height_raw)
+    apron = Fraction(apron_raw)
+    roll_width = Fraction(roll_width_raw)
+    roll_length = Fraction(roll_length_raw)
+    perimeter = 2 * (length + width)
+    walls = perimeter * height
+    depth = apron / 12 if unit == "ft" else apron / 100
+    apron_area = perimeter * depth
+    roof_area = length * width if roof else Fraction(0)
+    total = walls + apron_area + roof_area
+    linear = total / roll_width
+    # Ceiling of a positive fraction, including an exact integer.
+    quotient = linear / roll_length
+    rolls = quotient.numerator // quotient.denominator
+    if quotient.numerator % quotient.denominator:
+        rolls += 1
+    sqft_to_m2 = Fraction(9290304, 100000000)
+    m_per_ft = Fraction(3048, 10000)
+    if unit == "ft":
+        total_other = total * sqft_to_m2
+        linear_other = linear * m_per_ft
+    elif unit == "m":
+        total_other = total / sqft_to_m2
+        linear_other = linear / m_per_ft
+    else:
+        raise AssertionError(unit)
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "unit": unit,
+        "roof": roof,
+        "walls": pair(walls),
+        "apron": pair(apron_area),
+        "roofArea": pair(roof_area),
+        "total": pair(total),
+        "totalOther": pair(total_other),
+        "linear": pair(linear),
+        "linearOther": pair(linear_other),
+        "rolls": str(rolls),
+        "wallsText": vent_format_amount(walls),
+        "apronText": vent_format_amount(apron_area),
+        "roofText": vent_format_amount(roof_area),
+        "totalText": vent_format_amount(total),
+        "totalOtherText": vent_format_amount(total_other),
+        "linearText": vent_format_amount(linear),
+        "linearOtherText": vent_format_amount(linear_other),
+    }
 
 
 def feed_snapshot(birds: int, bird_type: str, bag_raw: str, unit: str, cut: int) -> dict:
