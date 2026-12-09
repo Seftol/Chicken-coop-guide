@@ -178,7 +178,7 @@ def _coop_primary(bird, housing, n, data):
                 psu_bird["coop"],
                 psu_bird["coop"],
                 n,
-                "Penn State Extension housing table, bantam row. This is the minimum indoor figure in a table that also lists a separate outdoor run. Oregon State, Florida, Delaware, and Minnesota do not publish a bantam coop allowance on the pages cited here, so their per-bird rates are not applied to this row.",
+                "Penn State Extension housing table, bantam row. This is the minimum indoor figure in a table that also lists a separate outdoor run. Oregon State, Florida, Delaware, and Minnesota do not publish a bantam coop allowance on the pages cited here, so their per-bird rates are not applied to this row. Kentucky AEN-161 does print bantam floor and run figures. Those rates are not applied in this calculator.",
             )
         )
     elif bird == "standard":
@@ -767,7 +767,7 @@ def chart_html(data: dict | None = None) -> str:
     small = f"""
 <div class="table-scroll" tabindex="0" aria-label="Penn State bantam and large-chicken minimums">
 <table class="rates">
-  <caption>Penn State per-bird minimums for the sizes that are not in the long chart. Other publications do not publish this three-way split.</caption>
+  <caption>Penn State per-bird minimums for the sizes that are not in the long chart. Kentucky AEN-161 also lists bantam, layer, and large breed, with a wire floor and a deep-litter floor. The other publications cited on this page do not print that pair of floors.</caption>
   <thead>
     <tr>
       <th scope="col">Penn State row</th>

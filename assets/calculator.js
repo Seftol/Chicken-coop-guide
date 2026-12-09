@@ -125,7 +125,7 @@
           psuBird.coop,
           psuBird.coop,
           n,
-          "Penn State Extension housing table, bantam row. This is the minimum indoor figure in a table that also lists a separate outdoor run. Oregon State, Florida, Delaware, and Minnesota do not publish a bantam coop allowance on the pages cited here, so their per-bird rates are not applied to this row."
+          "Penn State Extension housing table, bantam row. This is the minimum indoor figure in a table that also lists a separate outdoor run. Oregon State, Florida, Delaware, and Minnesota do not publish a bantam coop allowance on the pages cited here, so their per-bird rates are not applied to this row. Kentucky AEN-161 does print bantam floor and run figures. Those rates are not applied in this calculator."
         )
       );
     } else if (bird === "standard") {
