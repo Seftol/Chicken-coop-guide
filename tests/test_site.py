@@ -134,16 +134,21 @@ class SiteBuildTests(unittest.TestCase):
         guide = self.read("coop-and-run-size/index.html")
         title = "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)"
         description = (
-            "Chicken coop dimensions for 2–20 hens, in feet and metres, "
-            "with rounded examples from published allowances that disagree, "
-            "plus run, nest, and roost space."
+            "How many square feet per chicken for the coop and the run, "
+            "including the 10 square foot run figure, with dimensions for 2–20 hens."
         )
         self.assertIn(f"<title>{title} — {self.config['siteName']}</title>", guide)
         self.assertIn(f'<meta name="description" content="{description}">', guide)
         self.assertEqual(guide.count("<h1>Chicken coop dimensions: how big should a coop be?</h1>"), 1)
         self.assertIn(f'"headline": "{title}"', guide)
-        self.assertIn('"dateModified": "2026-12-04"', guide)
-        self.assertIn('<time datetime="2026-12-04">4 December 2026</time>', guide)
+        self.assertIn('"dateModified": "2026-12-09"', guide)
+        self.assertIn('<time datetime="2026-12-09">9 December 2026</time>', guide)
+        self.assertIn('id="per-bird"', guide)
+        self.assertIn("How many square feet per chicken?", guide)
+        self.assertIn("How much run space per chicken?", guide)
+        self.assertIn('id="ten-sq-ft"', guide)
+        self.assertIn("Minimum chicken coop size", guide)
+        self.assertIn('id="faq"', guide)
         self.assertIn('id="dimensions"', guide)
         self.assertIn("Example coop dimensions", guide)
         self.assertIn("rounded examples, not a standard", guide)
@@ -174,7 +179,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('id="chart"', guide)
         sitemap = self.read("sitemap.xml")
         block = sitemap.split(f"{self.config['baseUrl']}/coop-and-run-size/", 1)[1].split("</url>", 1)[0]
-        self.assertIn("<lastmod>2026-12-04</lastmod>", block)
+        self.assertIn("<lastmod>2026-12-09</lastmod>", block)
 
     def test_calculator_sources_are_linked(self):
         guide = self.read("coop-and-run-size/index.html")
@@ -202,7 +207,7 @@ class SiteBuildTests(unittest.TestCase):
             "How many chickens do I need for eggs? A calculator with sources",
         )
         blurbs = (
-            "Chicken coop dimensions for 2–20 hens, in feet and metres",
+            "How many square feet per chicken for the coop and the run",
             "A checklist for backyard keepers whose hens stop laying",
             "Work out how many hens you need for the eggs your household eats",
         )
@@ -457,7 +462,14 @@ process.stdout.write(JSON.stringify({
         import re
 
         page = self.read("how-much-roost-space-per-chicken/index.html")
+        self.assertIn("Chicken roost spacing", page)
+        self.assertIn('"dateModified": "2026-12-09"', page)
+        self.assertIn("13 × 2.54 = 33.02", page)
+        self.assertIn("18 × 2.54 = 45.72", page)
+        self.assertIn("https://publications.mgcafe.uky.edu/files/ASC241.pdf", page)
+        self.assertIn("https://publications.mgcafe.uky.edu/files/AEN161.pdf", page)
         self.assertIn('id="table"', page)
+        self.assertIn('id="spacing"', page)
         self.assertIn('id="roost-calculator"', page)
         self.assertIn(f'{self.config["basePath"]}/assets/roost-calculator.js', page)
         self.assertNotIn("Affiliate links.", page)
