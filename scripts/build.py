@@ -562,6 +562,26 @@ def render_page(page: dict, pages: list[dict], config: dict, layout: str, guidel
     return rendered
 
 
+def sitemap_lastmod(page: dict, pages: list[dict]) -> str:
+    """Home and /guides/ move when a listed article is added or updated.
+
+    Other URLs keep their own updated date. An index date is the latest of
+    that page's updated date and the newest updated or published date among
+    article pages that are included in the sitemap.
+    """
+    if page["path"] not in ("/", "/guides/"):
+        return page["updated"]
+    dates = [page["updated"]]
+    for item in article_pages(pages):
+        if item.get("sitemap") is False:
+            continue
+        dates.append(item["updated"])
+        published = item.get("published")
+        if published:
+            dates.append(published)
+    return max(dates)
+
+
 def write_sitemap(pages: list[dict], config: dict, out_dir: Path) -> None:
     urls = []
     for page in pages:
@@ -570,7 +590,7 @@ def write_sitemap(pages: list[dict], config: dict, out_dir: Path) -> None:
         urls.append(
             "  <url>\n"
             f"    <loc>{html.escape(canonical_url(config, page['path']))}</loc>\n"
-            f"    <lastmod>{page['updated']}</lastmod>\n"
+            f"    <lastmod>{sitemap_lastmod(page, pages)}</lastmod>\n"
             "  </url>"
         )
     body = (

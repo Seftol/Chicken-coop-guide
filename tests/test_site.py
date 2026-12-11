@@ -120,6 +120,61 @@ class SiteBuildTests(unittest.TestCase):
         robots = self.read("robots.txt")
         self.assertIn(f"Sitemap: {self.config['baseUrl']}/sitemap.xml", robots)
 
+    def test_adding_or_updating_an_article_bumps_index_lastmod(self):
+        def page(path, schema, updated, published=None, sitemap=True):
+            return {
+                "path": path,
+                "schema": schema,
+                "sitemap": sitemap,
+                "updated": updated,
+                "published": published or updated,
+            }
+
+        def lastmods(pages):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                build.write_sitemap(pages, self.config, out)
+                sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+            found = {}
+            for block in sitemap.split("<url>")[1:]:
+                loc = block.split("<loc>", 1)[1].split("</loc>", 1)[0]
+                found[loc] = block.split("<lastmod>", 1)[1].split("</lastmod>", 1)[0]
+            return found
+
+        base = self.config["baseUrl"]
+        home = page("/", "website", "2026-12-04", "2027-08-01")
+        guides = page("/guides/", "webpage", "2026-11-21")
+        about = page("/about/", "webpage", "2026-11-18")
+        policy = page("/privacy/", "webpage", "2027-01-01")
+        article = page("/old-guide/", "article", "2026-11-01", "2026-10-01")
+        hidden = page("/hidden/", "article", "2027-06-01", sitemap=False)
+        pages = [home, guides, about, policy, article, hidden]
+
+        before = lastmods(pages)
+        self.assertEqual(before[f"{base}/"], "2026-12-04")
+        self.assertEqual(before[f"{base}/guides/"], "2026-11-21")
+        self.assertEqual(before[f"{base}/about/"], "2026-11-18")
+        self.assertEqual(before[f"{base}/privacy/"], "2027-01-01")
+        self.assertEqual(before[f"{base}/old-guide/"], "2026-11-01")
+        self.assertNotIn(f"{base}/hidden/", before)
+
+        article["updated"] = "2026-12-20"
+        updated = lastmods(pages)
+        self.assertEqual(updated[f"{base}/"], "2026-12-20")
+        self.assertEqual(updated[f"{base}/guides/"], "2026-12-20")
+        self.assertEqual(updated[f"{base}/old-guide/"], "2026-12-20")
+        self.assertEqual(updated[f"{base}/about/"], "2026-11-18")
+        self.assertEqual(updated[f"{base}/privacy/"], "2027-01-01")
+
+        pages.append(page("/new-guide/", "article", "2026-12-01", "2026-12-25"))
+        after = lastmods(pages)
+        self.assertEqual(after[f"{base}/"], "2026-12-25")
+        self.assertEqual(after[f"{base}/guides/"], "2026-12-25")
+        self.assertEqual(after[f"{base}/new-guide/"], "2026-12-01")
+        self.assertEqual(after[f"{base}/old-guide/"], "2026-12-20")
+        self.assertEqual(after[f"{base}/about/"], "2026-11-18")
+        self.assertEqual(after[f"{base}/privacy/"], "2027-01-01")
+
     def test_chart_uses_guideline_rates(self):
         guide = self.read("coop-and-run-size/index.html")
         # 20 standard hens × 1.5 sq ft = 30 sq ft = 2.79 m².
@@ -203,12 +258,12 @@ class SiteBuildTests(unittest.TestCase):
         listing = page.split('<ul class="guide-index" id="guide-index">', 1)[1].split("</ul>", 1)[0]
         titles = (
             "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)",
-            "Why did my chickens stop laying? A checklist with sources",
+            "Chickens stopped laying? Common causes, checklist and sources",
             "How many chickens do I need for eggs? A calculator with sources",
         )
         blurbs = (
             "How many square feet per chicken for the coop and the run",
-            "A checklist for backyard keepers whose hens stop laying",
+            "A checklist of why hens stop laying",
             "Work out how many hens you need for the eggs your household eats",
         )
         for title, blurb in zip(titles, blurbs):
