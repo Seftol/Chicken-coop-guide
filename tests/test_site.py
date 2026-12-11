@@ -1043,16 +1043,28 @@ process.stdout.write(JSON.stringify({
         self.assertIn("This site does not keep chickens", page)
         self.assertIn("not veterinary advice", page)
         self.assertIn("28.3168", page)
-        self.assertIn("28.316846592", page)
         self.assertIn("7.62", page)
         self.assertIn("10.16", page)
         self.assertIn("15.24", page)
-        self.assertIn("226.5344", page)
-        self.assertIn("113.2672", page)
-        self.assertIn("1359.2064", page)
-        self.assertIn("2.97289728", page)
-        self.assertIn("1.48644864", page)
-        self.assertIn("8.91869184", page)
+        self.assertIn("1.22 × 1.22 m", page)
+        self.assertIn("1.5 m²", page)
+        self.assertIn("3.0 m²", page)
+        self.assertIn("8.9 m²", page)
+        self.assertIn("113 L", page)
+        self.assertIn("227 litres", page)
+        self.assertIn("1359 L", page)
+        self.assertIn("unrounded cubic feet", page)
+        for precise in (
+            "1.2192",
+            "1.48644864",
+            "113.2672",
+            "226.5344",
+            "2.97289728",
+            "1359.2064",
+            "8.91869184",
+            "28.316846592",
+        ):
+            self.assertNotIn(precise, page, precise)
         self.assertIn("43 percent", page)
         self.assertIn("29 percent", page)
         self.assertIn("0.1 percent", page)
@@ -1120,9 +1132,20 @@ const snaps = cases.map(([length, width, unit, depth, bag, bagUnit, preset]) => 
   return { length, width, unit, depth, bag, bagUnit, preset, snap: calc.snapshot(model) };
 });
 const rendered = calc.render(calc.plan("4", "8", "ft", "3", "8", "cuft", "flake"));
+const renderedSmall = calc.render(calc.plan("4", "4", "ft", "3", "8", "cuft", "flake"));
+const readers = [
+  [calc.readerNumber(8n * 283168n, 10000n, 0, false), "227"],
+  [calc.readerNumber(4n * 283168n, 10000n, 0, false), "113"],
+  [calc.readerNumber(32n * 9290304n, 100000000n, 1, false), "3.0"],
+  [calc.readerNumber(16n * 9290304n, 100000000n, 1, false), "1.5"],
+  [calc.readerNumber(8n, 1n, 1, true), "8"],
+  [calc.readerNumber(11n, 2n, 1, true), "5.5"],
+];
 process.stdout.write(JSON.stringify({
   snaps,
   rendered,
+  renderedSmall,
+  readers,
   bad: [
     calc.plan("0", "8", "ft", "3", "8", "cuft", "flake").error ? "zero" : "accepted-zero",
     calc.plan("4", "8", "yards", "3", "8", "cuft", "flake").error ? "unit" : "accepted-unit",
@@ -1147,10 +1170,20 @@ process.stdout.write(JSON.stringify({
             ["zero", "unit", "places", "depth", "dim", "preset", "flake"],
         )
         self.assertIn("8 cubic feet", payload["rendered"])
-        self.assertIn("226.5344", payload["rendered"])
+        self.assertIn("227 litres", payload["rendered"])
+        self.assertIn("3.0 square metres", payload["rendered"])
+        self.assertIn("unrounded cubic feet", payload["rendered"])
+        self.assertNotIn("226.5344", payload["rendered"])
+        self.assertIn("113 litres", payload["renderedSmall"])
+        self.assertIn("1.5 square metres", payload["renderedSmall"])
+        self.assertIn("rounded up", payload["renderedSmall"])
         self.assertIn("2.5 cubic feet", payload["rendered"])
         self.assertIn("little extra", payload["rendered"])
         self.assertIn("percentage", payload["rendered"])
+        self.assertEqual(
+            payload["readers"],
+            [["227", "227"], ["113", "113"], ["3.0", "3.0"], ["1.5", "1.5"], ["8", "8"], ["5.5", "5.5"]],
+        )
         for item in payload["snaps"]:
             expected = bedding_snapshot(
                 item["length"],
