@@ -5,6 +5,9 @@
    28.3168 is 0.3048³ × 1000 rounded to 4 decimal places.
    The exact product is 28.316846592 litres per cubic foot.
    Bags are that volume divided by the bag's expanded volume, rounded up.
+   Display rounding does not change the package count:
+   metres to 2 decimal places, square metres to 1, litres to the
+   nearest litre, cubic feet to at most 1 decimal place.
    1 foot = 0.3048 metres = 3048/10000 metres.
    1 inch = 2.54 centimetres = 254/100 centimetres.
    1 square metre = 1 square foot × 0.09290304,
@@ -145,6 +148,50 @@
     return shown.text + " (rounded to two decimal places)";
   }
 
+  /* Reader display. Half-up. trimZeros drops a trailing decimal when
+     the rounded value is a whole number ("at most N decimal places"). */
+  function readerNumber(num, den, places, trimZeros) {
+    if (den <= 0n) throw new Error("denominator");
+    var sign = "";
+    if (num < 0n) {
+      sign = "-";
+      num = -num;
+    }
+    var whole = num / den;
+    var rem = num % den;
+    var digits = [];
+    var i;
+    for (i = 0; i < places; i++) {
+      rem *= 10n;
+      digits.push(rem / den);
+      rem %= den;
+    }
+    if (rem !== 0n) {
+      rem *= 10n;
+      if (rem / den >= 5n) {
+        var carry = 1n;
+        var k = places - 1;
+        while (k >= 0 && carry) {
+          var sum = digits[k] + carry;
+          if (sum === 10n) {
+            digits[k] = 0n;
+            carry = 1n;
+          } else {
+            digits[k] = sum;
+            carry = 0n;
+          }
+          k--;
+        }
+        if (carry) whole += 1n;
+      }
+    }
+    if (trimZeros) {
+      while (digits.length && digits[digits.length - 1] === 0n) digits.pop();
+    }
+    if (!digits.length) return sign + whole.toString();
+    return sign + whole.toString() + "." + digits.join("");
+  }
+
   function ceilDiv(num, den) {
     if (num < 0n || den <= 0n) throw new Error("ceil");
     if (num === 0n) return 0n;
@@ -256,8 +303,8 @@
       "Floor area: " +
       amountText(model.areaSqFt.num, model.areaSqFt.den) +
       " square feet, which is " +
-      amountText(model.areaM2.num, model.areaM2.den) +
-      " square metres. Square metres are square feet × 0.09290304.";
+      readerNumber(model.areaM2.num, model.areaM2.den, 1, false) +
+      " square metres to one decimal place.";
     var depth =
       "Depth: " +
       amountText(model.depthIn.num, model.depthIn.den) +
@@ -265,11 +312,11 @@
       amountText(model.depthCm.num, model.depthCm.den) +
       " centimetres, because inches × 2.54 = centimetres.";
     var volume =
-      "Volume: area × depth in feet. Depth in feet is the inch depth ÷ 12. That product is " +
-      amountText(model.volumeCuFt.num, model.volumeCuFt.den) +
-      " cubic feet, which is " +
-      amountText(model.volumeL.num, model.volumeL.den) +
-      " litres at 28.3168 litres per cubic foot.";
+      "Volume: " +
+      readerNumber(model.volumeCuFt.num, model.volumeCuFt.den, 1, true) +
+      " cubic feet, shown to at most one decimal place, which is " +
+      readerNumber(model.volumeL.num, model.volumeL.den, 0, false) +
+      " litres to the nearest litre. The package count divides the unrounded cubic feet by the expanded bag volume.";
     var bags = model.exactFit
       ? "Packages: " +
         model.bags.toString() +
@@ -404,6 +451,7 @@
     snapshot: snapshot,
     formatDecimal: formatDecimal,
     formatAmount: formatAmount,
+    readerNumber: readerNumber,
     render: render,
     init: init,
   };
