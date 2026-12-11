@@ -1029,6 +1029,144 @@ process.stdout.write(JSON.stringify({
                 (item["length"], item["width"], item["height"], item["unit"], item["apron"], item["roof"]),
             )
 
+    def test_bedding_page_and_calculator(self):
+        import os
+
+        page = self.read("how-much-bedding-for-chicken-coop/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="sizes"', page)
+        self.assertIn('id="bedding-calculator"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/bedding-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("28.3168", page)
+        self.assertIn("28.316846592", page)
+        self.assertIn("7.62", page)
+        self.assertIn("10.16", page)
+        self.assertIn("15.24", page)
+        self.assertIn("226.5344", page)
+        self.assertIn("113.2672", page)
+        self.assertIn("1359.2064", page)
+        self.assertIn("2.97289728", page)
+        self.assertIn("1.48644864", page)
+        self.assertIn("8.91869184", page)
+        self.assertIn("43 percent", page)
+        self.assertIn("29 percent", page)
+        self.assertIn("0.1 percent", page)
+        self.assertIn("4 times its volume", page)
+        self.assertIn("20 to 30 percent", page)
+        self.assertIn("about 25 percent", page)
+        self.assertIn("7 to 40 days", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertNotIn("star rating", page.lower())
+        for url in BEDDING_URLS:
+            self.assertIn(url, page, url)
+        for path in (
+            "/coop-and-run-size/",
+            "/how-much-ventilation-does-a-chicken-coop-need/",
+            "/do-chickens-need-heat-in-winter/",
+            "/how-many-nesting-boxes-per-chicken/",
+            "/how-much-roost-space-per-chicken/",
+        ):
+            self.assertIn(f'href="{self.config["basePath"]}{path}"', page)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-much-bedding-for-chicken-coop/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-much-bedding-for-chicken-coop/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-11</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How much bedding does a chicken coop need? Bedding calculator + pine vs straw vs sand vs hemp",
+            guide,
+        )
+        self.assertIn("divided by the expanded volume on the bag", guide)
+        home = self.read("index.html")
+        self.assertIn(f'href="{self.config["basePath"]}/how-much-bedding-for-chicken-coop/"', home)
+        for relative in (
+            "do-chickens-need-heat-in-winter/index.html",
+            "how-much-ventilation-does-a-chicken-coop-need/index.html",
+            "how-many-nesting-boxes-per-chicken/index.html",
+            "coop-and-run-size/index.html",
+            "how-much-roost-space-per-chicken/index.html",
+        ):
+            self.assertIn(
+                f'href="{self.config["basePath"]}/how-much-bedding-for-chicken-coop/"',
+                self.read(relative),
+                relative,
+            )
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.BEDDING_JS);
+const cases = [
+  ["4", "8", "ft", "3", "8", "cuft", "flake"],
+  ["4", "8", "ft", "6", "8", "cuft", "flake"],
+  ["4", "8", "ft", "3", "5.5", "cuft", "fine"],
+  ["4", "4", "ft", "3", "8", "cuft", "flake"],
+  ["8", "12", "ft", "6", "5.5", "cuft", "fine"],
+  ["8", "12", "ft", "6", "8", "cuft", "flake"],
+  ["2", "3", "m", "7.62", "8", "cuft", "flake"],
+  ["4", "8", "ft", "3", "100", "L", "custom"],
+  ["6", "8", "ft", "4", "8", "cuft", "custom"],
+];
+const snaps = cases.map(([length, width, unit, depth, bag, bagUnit, preset]) => {
+  const model = calc.plan(length, width, unit, depth, bag, bagUnit, preset);
+  return { length, width, unit, depth, bag, bagUnit, preset, snap: calc.snapshot(model) };
+});
+const rendered = calc.render(calc.plan("4", "8", "ft", "3", "8", "cuft", "flake"));
+process.stdout.write(JSON.stringify({
+  snaps,
+  rendered,
+  bad: [
+    calc.plan("0", "8", "ft", "3", "8", "cuft", "flake").error ? "zero" : "accepted-zero",
+    calc.plan("4", "8", "yards", "3", "8", "cuft", "flake").error ? "unit" : "accepted-unit",
+    calc.plan("4", "8", "ft", "3.1234", "8", "cuft", "flake").error ? "places" : "accepted-places",
+    calc.plan("4", "8", "ft", "25", "8", "cuft", "custom").error ? "depth" : "accepted-depth",
+    calc.plan("501", "8", "ft", "3", "8", "cuft", "flake").error ? "dim" : "accepted-dim",
+    calc.plan("4", "8", "ft", "3", "8", "L", "flake").error ? "preset" : "accepted-preset",
+    calc.plan("4", "8", "ft", "3", "5.5", "cuft", "flake").error ? "flake" : "accepted-flake",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "BEDDING_JS": str(ROOT / "assets" / "bedding-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["bad"],
+            ["zero", "unit", "places", "depth", "dim", "preset", "flake"],
+        )
+        self.assertIn("8 cubic feet", payload["rendered"])
+        self.assertIn("226.5344", payload["rendered"])
+        self.assertIn("2.5 cubic feet", payload["rendered"])
+        self.assertIn("little extra", payload["rendered"])
+        self.assertIn("percentage", payload["rendered"])
+        for item in payload["snaps"]:
+            expected = bedding_snapshot(
+                item["length"],
+                item["width"],
+                item["unit"],
+                item["depth"],
+                item["bag"],
+                item["bagUnit"],
+                item["preset"],
+            )
+            self.assertEqual(
+                item["snap"],
+                expected,
+                (item["length"], item["width"], item["unit"], item["depth"], item["bag"], item["preset"]),
+            )
+
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
         articles = build.article_pages(build.load_pages(ROOT))
@@ -1405,6 +1543,84 @@ def hens_needed(eggs_per_week: int, daily_num: int, daily_den: int) -> int:
     numerator = eggs_per_week * daily_den
     denominator = 7 * daily_num
     return (numerator + denominator - 1) // denominator
+
+
+BEDDING_URLS = (
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Litter%20Material%20for%20Small%20and%20Backyard%20Poultry%20Flocks%20-%20eXtension.pdf",
+    "https://doi.org/10.1093/japr/8.3.345",
+    "https://www.sciencedirect.com/science/article/pii/S1056617119308967",
+    "https://extension.msstate.edu/publications/managing-litter-moisture-broiler-houses-built-up-litter",
+    "https://www.merckvetmanual.com/poultry/aspergillosis/aspergillosis-in-poultry",
+    "https://www.bhwt.org.uk/blog/health-welfare/chicken-bedding/",
+    "https://www.tractorsupply.com/tsc/product/tractor-supply-co-flake-premium-pine-shavings-covers-8-cu-ft-5027706",
+    "https://www.tractorsupply.com/tsc/product/tractor-supply-co-fine-premium-pine-shavings-covers-55-cu-ft-1011129",
+    "https://www.aubiose.org/us/aubiose/",
+    "https://extension.umd.edu/resource/housing-requirements",
+)
+
+
+def bedding_snapshot(length_raw, width_raw, unit, depth_raw, bag_raw, bag_unit, preset):
+    """Match assets/bedding-calculator.js plan/snapshot for a valid input."""
+    from fractions import Fraction
+
+    length = Fraction(length_raw)
+    width = Fraction(width_raw)
+    depth = Fraction(depth_raw)
+    bag = Fraction(bag_raw)
+    m_per_ft = Fraction(3048, 10000)
+    m2_per_ft2 = Fraction(9290304, 100000000)
+    cm_per_in = Fraction(254, 100)
+    l_per_cuft = Fraction(283168, 10000)
+    if unit == "ft":
+        length_ft = length
+        width_ft = width
+        depth_in = depth
+    elif unit == "m":
+        length_ft = length / m_per_ft
+        width_ft = width / m_per_ft
+        depth_in = depth / cm_per_in
+    else:
+        raise AssertionError(unit)
+    area_sqft = length_ft * width_ft
+    area_m2 = area_sqft * m2_per_ft2
+    volume = area_sqft * depth_in / 12
+    volume_l = volume * l_per_cuft
+    if bag_unit == "cuft":
+        bag_cuft = bag
+    elif bag_unit == "L":
+        bag_cuft = bag / l_per_cuft
+    else:
+        raise AssertionError(bag_unit)
+    quotient = volume / bag_cuft
+    bags = quotient.numerator // quotient.denominator
+    exact = quotient.denominator == 1
+    if not exact:
+        bags += 1
+    depth_cm = depth_in * cm_per_in
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "unit": unit,
+        "bagUnit": bag_unit,
+        "preset": preset,
+        "exactFit": exact,
+        "areaSqFt": pair(area_sqft),
+        "areaM2": pair(area_m2),
+        "depthIn": pair(depth_in),
+        "depthCm": pair(depth_cm),
+        "volumeCuFt": pair(volume),
+        "volumeL": pair(volume_l),
+        "bags": str(bags),
+        "areaSqFtText": vent_format_amount(area_sqft),
+        "areaM2Text": vent_format_amount(area_m2),
+        "depthInText": vent_format_amount(depth_in),
+        "depthCmText": vent_format_amount(depth_cm),
+        "volumeCuFtText": vent_format_amount(volume),
+        "volumeLText": vent_format_amount(volume_l),
+    }
 
 
 class LinkcheckBotBlockTests(unittest.TestCase):
