@@ -383,6 +383,18 @@ figcaption {
   color: var(--ink);
 }
 
+.field input[type="date"],
+.field select {
+  font: inherit;
+  width: min(100%, 36rem);
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
 .field input[type="range"] {
   width: min(100%, 22rem);
   accent-color: var(--green);

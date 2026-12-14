@@ -1255,6 +1255,118 @@ process.stdout.write(JSON.stringify({
                 (item["length"], item["width"], item["unit"], item["depth"], item["bag"], item["preset"]),
             )
 
+    def test_first_egg_page_and_calculator(self):
+        import json
+        import os
+
+        page = self.read("when-do-chickens-start-laying-eggs/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="first-egg-calculator"', page)
+        self.assertIn('id="day-length"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/first-egg-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("16 to 21 weeks", page)
+        self.assertIn("16 to 22 weeks", page)
+        self.assertIn("18 to 26 weeks", page)
+        self.assertIn("16 to 24 weeks", page)
+        self.assertIn("this site’s estimate", page)
+        for url in (
+            "https://sampson.ces.ncsu.edu/news/backyard-flock-egg-production-3/",
+            "https://extension.umn.edu/small-scale-poultry/raising-chickens-eggs",
+            "https://ask.extension.org/kb/faq.php?id=382309",
+            "https://extension.psu.edu/preparing-pullets-what-to-expect-for-the-transition-to-lay",
+            "https://www.extension.arizona.edu/publication/lighting-schedules-arizona-backyard-laying-flocks",
+            "https://www.isa-poultry.com/documents/1399/ISA_Brown_EU_CS_product_guide_cage_EN_L6230-1.pdf",
+            "https://livestockconservancy.org/leghorn-chicken/",
+        ):
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/how-many-chickens-for-eggs/",
+            "/why-chickens-stop-laying/#winter-lighting",
+            "/why-chickens-stop-laying/#checklist",
+            "/why-chickens-stop-laying/#missing-eggs",
+            "/why-chickens-stop-laying/#feed",
+            "/how-many-nesting-boxes-per-chicken/",
+            "/how-much-do-chickens-eat/#stages",
+            "/how-much-do-chickens-eat/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/when-do-chickens-start-laying-eggs/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/when-do-chickens-start-laying-eggs/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-14</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "When do chickens start laying eggs? Age, season and a first-egg date calculator",
+            guide,
+        )
+        self.assertIn("Most pullets lay their first egg at 16–24 weeks", guide)
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/when-do-chickens-start-laying-eggs/"', home)
+        eggs = self.read("how-many-chickens-for-eggs/index.html")
+        self.assertIn(f'href="{base}/when-do-chickens-start-laying-eggs/"', eggs)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.FIRST_EGG_JS);
+const april = calc.estimate("2026-04-01", "heritage", "northern");
+const june = calc.estimate("2026-06-01", "heritage", "northern");
+const aprilSouth = calc.estimate("2026-04-01", "heritage", "southern");
+const hybrid = calc.estimate("2026-04-01", "hybrid", "northern");
+const bad = calc.estimate("2026-02-31", "heritage", "northern");
+const aprilHtml = calc.render(april);
+const juneHtml = calc.render(june);
+process.stdout.write(JSON.stringify({
+  april: { earliest: april.earliest, latest: april.latest, shortDays: april.shortDays },
+  june: { earliest: june.earliest, latest: june.latest, shortDays: june.shortDays },
+  aprilSouth: aprilSouth.shortDays,
+  hybrid: { earliest: hybrid.earliest, latest: hybrid.latest, shortDays: hybrid.shortDays },
+  bad: bad.error ? "invalid" : "accepted",
+  aprilHtml: aprilHtml,
+  juneHtml: juneHtml,
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "FIRST_EGG_JS": str(ROOT / "assets" / "first-egg-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["april"],
+            {"earliest": "2026-08-05", "latest": "2026-09-30", "shortDays": False},
+        )
+        self.assertEqual(
+            payload["june"],
+            {"earliest": "2026-10-05", "latest": "2026-11-30", "shortDays": True},
+        )
+        self.assertTrue(payload["aprilSouth"])
+        self.assertEqual(
+            payload["hybrid"],
+            {"earliest": "2026-07-22", "latest": "2026-08-26", "shortDays": False},
+        )
+        self.assertEqual(payload["bad"], "invalid")
+        self.assertIn("5 August 2026", payload["aprilHtml"])
+        self.assertIn("30 September 2026", payload["aprilHtml"])
+        self.assertNotIn("unless supplemental light", payload["aprilHtml"])
+        self.assertIn("unless supplemental light", payload["juneHtml"])
+        self.assertIn('href="#day-length"', payload["juneHtml"])
+        self.assertIn("5 October 2026", payload["juneHtml"])
+        self.assertIn("30 November 2026", payload["juneHtml"])
+
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
         articles = build.article_pages(build.load_pages(ROOT))
