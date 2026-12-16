@@ -1367,6 +1367,164 @@ process.stdout.write(JSON.stringify({
         self.assertIn("5 October 2026", payload["juneHtml"])
         self.assertIn("30 November 2026", payload["juneHtml"])
 
+    def test_flock_introduction_page_and_planner(self):
+        import json
+        import os
+
+        page = self.read("how-to-introduce-new-chickens-to-flock/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="flock-introduction-planner"', page)
+        self.assertIn('id="quarantine-lengths"', page)
+        self.assertIn('id="when-it-goes-wrong"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/flock-introduction-planner.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertIn("This site does not keep chickens", page)
+        self.assertIn("not veterinary advice", page)
+        self.assertIn("not a guarantee", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("30 days", page)
+        self.assertIn("90 days", page)
+        for url in (
+            "https://campus.extension.org/mod/book/view.php?id=49304&chapterid=17115&lang=en_us",
+            "https://www.aphis.usda.gov/sites/default/files/biosecurity-workbook.pdf",
+            "https://www.aphis.usda.gov/sites/default/files/qa-webinar-feb2020.pdf",
+            "https://www.gov.uk/guidance/bird-flu-avian-influenza-how-to-prevent-it-and-stop-it-spreading",
+            "https://extension.arizona.edu/news/new-chicks-and-old-flocks",
+            "https://www.ucanr.edu/sites/default/files/2019-03/301024.pdf",
+            "https://agriculture.vic.gov.au/biosecurity/animal-diseases/poultry-diseases/quarantine-advice-when-introducing-new-birds",
+            "https://extension.psu.edu/poultry-cannibalism-prevention-and-treatment",
+            "https://extension.umd.edu/sites/extension.umd.edu/files/publications/EB-409%202013%20Raising%20Your%20Home%20Chicken%20Flock.pdf",
+            "https://extension.umd.edu/resource/raising-your-home-chicken-flock-eb-409",
+            "https://ask.ifas.ufl.edu/publication/AN239/pdf",
+            "https://www.bhwt.org.uk/merging-your-flocks/",
+            "https://www.bhwt.org.uk/blog/health-welfare/the-pecking-order/",
+            "https://www.bhwt.org.uk/adopt-hens/hen-adoption-faqs/",
+        ):
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/how-many-chickens-for-eggs/",
+            "/when-do-chickens-start-laying-eggs/",
+            "/coop-and-run-size/",
+            "/how-much-roost-space-per-chicken/",
+            "/how-many-nesting-boxes-per-chicken/",
+            "/how-much-do-chickens-eat/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-to-introduce-new-chickens-to-flock/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-to-introduce-new-chickens-to-flock/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-16</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How to introduce new chickens to your flock: 30-day quarantine, step-by-step integration and a date planner",
+            guide,
+        )
+        self.assertIn("Quarantine new birds for 30 days", guide)
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-to-introduce-new-chickens-to-flock/"', home)
+        eggs = self.read("how-many-chickens-for-eggs/index.html")
+        self.assertIn(f'href="{base}/how-to-introduce-new-chickens-to-flock/"', eggs)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.FLOCK_JS);
+const march = calc.plan("2026-03-01", "", "unsure");
+const leap = calc.plan("2024-02-01", "4", "smaller");
+const adult = calc.plan("2026-03-01", "20", "same");
+const inside = calc.plan("2026-03-01", "7", "same");
+const bad = calc.plan("2026-02-31", "", "unsure");
+const old = calc.plan("2026-03-01", "105", "unsure");
+const marchHtml = calc.render(march);
+const smallHtml = calc.render(leap);
+const adultHtml = calc.render(adult);
+process.stdout.write(JSON.stringify({
+  march: {
+    quarantineEnd: march.quarantineEnd,
+    seeStart: march.seeStart,
+    seeEarliestEnd: march.seeEarliestEnd,
+    firstMixing: march.firstMixing,
+    fullIntegration: march.fullIntegration,
+    alternates: march.alternates,
+    age: march.age,
+  },
+  leap: {
+    quarantineEnd: leap.quarantineEnd,
+    firstMixing: leap.firstMixing,
+    fullIntegration: leap.fullIntegration,
+    age: leap.age,
+  },
+  adultAge: adult.age,
+  insideAge: inside.age,
+  bad: bad.error ? "invalid" : "accepted",
+  old: old.error ? "invalid" : "accepted",
+  marchHtml: marchHtml,
+  smallHtml: smallHtml,
+  adultHtml: adultHtml,
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "FLOCK_JS": str(ROOT / "assets" / "flock-introduction-planner.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["march"],
+            {
+                "quarantineEnd": "2026-03-31",
+                "seeStart": "2026-03-31",
+                "seeEarliestEnd": "2026-04-07",
+                "firstMixing": "2026-04-07",
+                "fullIntegration": "2026-04-14",
+                "age": None,
+                "alternates": {
+                    "bhwtTwoWeeks": "2026-03-15",
+                    "umdThreeWeeks": "2026-03-22",
+                    "fourWeeks": "2026-03-29",
+                    "sixWeeks": "2026-04-12",
+                    "differentSourcesQuarantine": "2026-05-30",
+                    "differentSourcesSeeStart": "2026-05-30",
+                    "differentSourcesMixing": "2026-06-06",
+                    "differentSourcesFull": "2026-06-13",
+                },
+            },
+        )
+        self.assertEqual(
+            payload["leap"],
+            {
+                "quarantineEnd": "2024-03-02",
+                "firstMixing": "2024-03-09",
+                "fullIntegration": "2024-03-16",
+                "age": 4,
+            },
+        )
+        self.assertEqual(payload["adultAge"], 20)
+        self.assertEqual(payload["insideAge"], 7)
+        self.assertEqual(payload["bad"], "invalid")
+        self.assertEqual(payload["old"], "invalid")
+        self.assertIn("Plan, not a guarantee.", payload["marchHtml"])
+        self.assertIn("31 March 2026", payload["marchHtml"])
+        self.assertIn("7 April 2026", payload["marchHtml"])
+        self.assertIn("14 April 2026", payload["marchHtml"])
+        self.assertIn("30 May 2026", payload["marchHtml"])
+        self.assertIn("13 June 2026", payload["marchHtml"])
+        self.assertIn('href="#when-it-goes-wrong"', payload["marchHtml"])
+        self.assertIn("Size is marked not sure.", payload["marchHtml"])
+        self.assertIn("still smaller than the adults", payload["smallHtml"])
+        self.assertIn("younger than the about 6 to 8 weeks", payload["smallHtml"])
+        self.assertIn("about the same size as the adults", payload["adultHtml"])
+        self.assertNotIn("6 to 8 weeks", payload["adultHtml"])
+
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
         articles = build.article_pages(build.load_pages(ROOT))
