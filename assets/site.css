@@ -279,11 +279,6 @@ figure,
   display: block;
   width: 100%;
   height: auto;
-  min-height: 11rem;
-}
-
-.diagram text {
-  font-size: 18px;
 }
 
 figcaption,
@@ -421,7 +416,8 @@ figcaption,
 .link-preview {
   position: absolute;
   z-index: 20;
-  width: min(22rem, calc(100vw - 1.5rem));
+  width: min(20rem, calc(100vw - 1rem));
+  max-width: calc(100vw - 1rem);
   padding: 0.7rem 0.8rem 0.75rem;
   background: var(--card);
   color: var(--ink);
