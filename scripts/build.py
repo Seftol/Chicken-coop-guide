@@ -64,6 +64,39 @@ MONTHS = (
 CHART_SLOT = '<div id="space-chart" data-chart="standard-run"></div>'
 GUIDE_INDEX_SLOT = '<div id="guide-index"></div>'
 HOME_ARTICLES_SLOT = '<div id="home-articles"></div>'
+GUIDE_GROUPS = (
+    (
+        "planning",
+        "Planning the coop",
+        (
+            "coop-and-run-size",
+            "how-much-roost-space-per-chicken",
+            "how-many-nesting-boxes-per-chicken",
+            "how-much-ventilation-does-a-chicken-coop-need",
+            "hardware-cloth-vs-chicken-wire",
+            "how-much-bedding-for-chicken-coop",
+        ),
+    ),
+    (
+        "eggs",
+        "Eggs and laying",
+        (
+            "how-many-chickens-for-eggs",
+            "when-do-chickens-start-laying-eggs",
+            "why-chickens-stop-laying",
+            "how-much-do-chickens-eat",
+        ),
+    ),
+    (
+        "flock",
+        "Flock care",
+        (
+            "do-chickens-need-heat-in-winter",
+            "how-to-keep-chicken-water-from-freezing",
+            "how-to-introduce-new-chickens-to-flock",
+        ),
+    ),
+)
 SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 RELATED_MIN = 3
 RELATED_MAX = 4
@@ -266,32 +299,83 @@ def display_text(value: str, config: dict) -> str:
     return html.escape(value.replace("[[site_name]]", config["siteName"]))
 
 
-def guide_index_html(pages: list[dict], config: dict) -> str:
-    """List published articles. The guides page does not hand-write this."""
+def grouped_articles(pages: list[dict]) -> list[tuple[str, str, list[dict]]]:
+    """Published articles in the homepage and guides-index groups.
+
+    A slug listed in GUIDE_GROUPS is placed in that group, in the listed
+    order. Any other published article is appended under Other guides, in
+    the usual published-then-path order, so a new article is not dropped.
+    """
     articles = article_pages(pages)
-    items = []
-    for page in articles:
-        title = display_text(page["title"], config)
-        description = display_text(page["description"], config)
-        href = html.escape(page["path"], quote=True)
-        items.append(f'<li><a href="{href}">{title}</a><p>{description}</p></li>')
-    if not items:
-        return '<p id="guide-index">No articles are published yet.</p>'
-    return '<ul class="guide-index" id="guide-index">' + "".join(items) + "</ul>"
+    by_slug = {page["path"].strip("/"): page for page in articles}
+    used: set[str] = set()
+    groups: list[tuple[str, str, list[dict]]] = []
+    for group_id, label, slugs in GUIDE_GROUPS:
+        chosen = []
+        for slug in slugs:
+            page = by_slug.get(slug)
+            if page is None:
+                continue
+            chosen.append(page)
+            used.add(slug)
+        if chosen:
+            groups.append((group_id, label, chosen))
+    leftover = [page for page in articles if page["path"].strip("/") not in used]
+    if leftover:
+        groups.append(("other", "Other guides", leftover))
+    return groups
+
+
+def article_card(page: dict, config: dict, kind: str) -> str:
+    title = display_text(page["title"], config)
+    description = display_text(page["description"], config)
+    href = html.escape(page["path"], quote=True)
+    if kind == "card":
+        return (
+            f'<li class="guide-card"><a href="{href}">{title}</a>'
+            f"<p>{description}</p></li>"
+        )
+    return f'<li><a href="{href}">{title}</a><p>{description}</p></li>'
+
+
+def grouped_listing_html(pages: list[dict], config: dict, slot_id: str, kind: str) -> str:
+    groups = grouped_articles(pages)
+    if not groups:
+        return f'<p id="{slot_id}">No articles are published yet.</p>'
+    parts = [f'<div id="{slot_id}" class="guide-groups">']
+    list_class = "guide-cards" if kind == "card" else "guide-index"
+    for group_id, label, items in groups:
+        heading_id = f"{slot_id}-{group_id}"
+        cards = "".join(article_card(page, config, kind) for page in items)
+        parts.append(
+            f'<section class="guide-group" aria-labelledby="{heading_id}">'
+            f'<h2 id="{heading_id}">{html.escape(label)}</h2>'
+            f'<ul class="{list_class}">{cards}</ul></section>'
+        )
+    parts.append("</div>")
+    return "\n".join(parts)
+
+
+def guide_index_html(pages: list[dict], config: dict) -> str:
+    """List published articles in topic groups. The guides page does not hand-write this."""
+    return grouped_listing_html(pages, config, "guide-index", "list")
 
 
 def home_articles_html(pages: list[dict], config: dict) -> str:
-    """List every published article. The home page does not hand-write this."""
-    articles = article_pages(pages)
-    if not articles:
-        return '<p id="home-articles">No articles are published yet.</p>'
-    parts = []
-    for page in articles:
-        title = display_text(page["title"], config)
-        description = display_text(page["description"], config)
-        href = html.escape(page["path"], quote=True)
-        parts.append(f'<p><a href="{href}">{title}</a></p>\n<p>{description}</p>')
-    return '<div id="home-articles">\n' + "\n".join(parts) + "\n</div>"
+    """List every published article in topic groups. The home page does not hand-write this."""
+    return grouped_listing_html(pages, config, "home-articles", "card")
+
+
+def preview_index(pages: list[dict], config: dict) -> dict:
+    """Title and description for each public page, keyed by public path."""
+    index = {}
+    for page in pages:
+        if page["path"] == "/404.html":
+            continue
+        title = page["title"].replace("[[site_name]]", config["siteName"])
+        description = page["description"].replace("[[site_name]]", config["siteName"])
+        index[page["path"]] = {"title": title, "summary": description}
+    return index
 
 
 def related_articles(page: dict, pages: list[dict]) -> list[dict]:
@@ -435,7 +519,11 @@ def footer_html(config: dict) -> str:
         f'<li><a href="{html.escape(href, quote=True)}">{html.escape(label)}</a></li>'
         for label, href in links
     )
-    return f'<ul class="footer-links">{rendered}</ul>'
+    disclaimer = html.escape(f"{base}/disclaimer/", quote=True)
+    return (
+        f'<ul class="footer-links">{rendered}</ul>'
+        f'<p class="footer-fine"><a href="{disclaimer}">Disclaimer</a></p>'
+    )
 
 
 def json_ld(page: dict, config: dict) -> str:
@@ -615,7 +703,7 @@ def build_site(root: Path = ROOT, out_dir: Path | None = None) -> Path:
     for page in pages:
         if page["schema"] == "article":
             related_articles(page, pages)
-    for required in ("/privacy/", "/affiliate-disclosure/"):
+    for required in ("/privacy/", "/affiliate-disclosure/", "/disclaimer/"):
         if required not in {page["path"] for page in pages}:
             raise BuildError(f"missing required page {required}")
     layout = (root / "layout" / "base.html").read_text(encoding="utf-8")
@@ -626,6 +714,12 @@ def build_site(root: Path = ROOT, out_dir: Path | None = None) -> Path:
     assets = root / "assets"
     if assets.exists():
         shutil.copytree(assets, destination / "assets")
+    preview_path = destination / "assets" / "previews.json"
+    preview_path.parent.mkdir(parents=True, exist_ok=True)
+    preview_path.write_text(
+        json.dumps(preview_index(pages, config), ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
     for page in pages:
         relative = output_relative(page["path"])
         target = destination / relative

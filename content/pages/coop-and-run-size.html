@@ -13,9 +13,81 @@ sitemap: true
 related: how-much-roost-space-per-chicken, how-many-nesting-boxes-per-chicken, how-many-chickens-for-eggs, how-much-ventilation-does-a-chicken-coop-need
 ---
 <h1>Chicken coop dimensions: how big should a coop be?</h1>
-<p>For a standard laying hen, <a href="https://extension.psu.edu/small-scale-poultry-housing">Penn State Extension’s</a> minimum table lists 1.5 square feet of indoor floor and 8 square feet of run, and Florida and Delaware print 8–10 square feet of run beside indoor floors of 3 square feet (Florida) and 2–3 square feet (Delaware). Penn State’s bantam row is 1 square foot indoors and 4 square feet of run; the table below marks sources that print no bantam figure. When birds have no outdoor access, <a href="https://extension.oregonstate.edu/catalog/ec-1644-living-land-backyard-chicken-coop-design">Oregon State University Extension’s</a> indoor figure is 8–10 square feet per bird.</p>
-<p>There is no single allowance. Penn State Extension’s housing table lists 1.5 square feet of indoor floor and 8 square feet of run per laying hen. Oregon State and the University of Florida use about 3 square feet indoors when birds can go outside, and Florida suggests 8–10 square feet of run. The RSPCA in the UK asks for at least 1 square metre of housing per bird where that is possible. The RSPCA in Australia publishes a combined coop-and-run minimum that works out differently again, and a 2021 article from the same organisation states a higher per-hen figure.</p>
-<p>This page puts those published figures side by side and multiplies them by flock size. It does not average them into a number nobody published. It is not a record of birds we keep, and it is not a measurement of coops we have built. Adult birds only: chicks need less floor at first and more as they grow, which <a href="https://extension.psu.edu/space-should-increase-as-birds-grow">Penn State’s growth article</a> sets out separately.</p>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>There is no single allowance. For a standard laying hen, Penn State’s minimum table lists 1.5 square feet of indoor floor and 8 square feet of run. Florida and Delaware print 8–10 square feet of run. Oregon State’s indoor figure is 3 square feet when birds can go outside, and 8–10 square feet when they cannot. The sources disagree, and this page does not average them.</p>
+</aside>
+<h2 id="calculator">Calculator</h2>
+<p>Choose a flock size, a bird size, and where the birds will spend the day. Free-range and coop-and-run use the same coop-floor sources. A yard does not shrink the coop. What changes is whether a run is the outdoor plan, an optional enclosure, or absent. “Indoors only” switches the coop to the figure Oregon State states for birds with no outdoor access.</p>
+<p>How many hens the eggs you eat imply is a different question, answered on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>.</p>
+<p>The RSPCA in the UK recommends keeping at least three hens. The arithmetic below still runs for one or two. Nest counts assume the birds are laying hens. Roosters do not need a nest box.</p>
+<form id="coop-calculator" class="calc">
+  <div class="field">
+    <label for="flock-size">Number of adult birds</label>
+    <input id="flock-size" name="flock-size" type="number" inputmode="numeric" min="1" max="40" value="6" required>
+    <p class="hint">Whole numbers from 1 to 40. The chart further down covers 2–20 standard hens and does not need JavaScript.</p>
+  </div>
+  <fieldset>
+    <legend>Bird size</legend>
+    <label class="choice">
+      <input type="radio" name="bird" value="bantam">
+      <span>Bantam <small>Penn State’s bantam row. Kentucky AEN-161 also prints bantam floor and run figures, and they are not a choice in this calculator. Oregon State, Florida, Delaware, and Minnesota do not publish a separate bantam allowance.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="standard" checked>
+      <span>Standard laying hen <small>The usual backyard layer, and the bird most of the extension pages are describing.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="large">
+      <span>Large chicken <small>Penn State’s “large chickens” row, heavier than the laying-hen row in the same table.</small></span>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Where they spend the day</legend>
+    <label class="choice">
+      <input type="radio" name="housing" value="freerange">
+      <span>Free-range by day <small>A yard outside the coop, shut in at night. No cited source gives a square-foot size for the yard itself.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="housing" value="run" checked>
+      <span>Coop and run <small>An enclosed run is the outdoor space. This is the usual backyard setup, and the one prefab listings are selling.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="housing" value="indoor">
+      <span>Indoors only <small>No outdoor access. Oregon State’s indoor figure changes for this case.</small></span>
+    </label>
+  </fieldset>
+  <button type="submit">Update figures</button>
+  <div id="calc-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The calculator needs JavaScript. The reference chart further down is in the page and works without it. It covers standard laying hens kept with a coop and a run.</p>
+</noscript>
+<script src="/assets/calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Calculator</a></li><li><a href="#per-bird">Square feet per chicken</a></li><li><a href="#run-space">Run space</a></li><li><a href="#dimensions">Example dimensions</a></li><li><a href="#chart">Reference chart</a></li><li><a href="#faq">Common questions</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<figure class="diagram" id="floor-plan">
+  <svg viewBox="0 0 640 280" role="img" aria-labelledby="floor-plan-title floor-plan-desc">
+    <title id="floor-plan-title">Example coop and run for 6 standard hens</title>
+    <desc id="floor-plan-desc">A 6 foot by 3 foot coop, 18 square feet at 3 square feet per hen, beside an 8 foot by 6 foot run, 48 square feet at Penn State’s 8 square feet of run per laying hen. These are rounded examples from this page, not a standard.</desc>
+    <rect x="24" y="36" width="168" height="84" fill="#eef4ef" stroke="#1c4536" stroke-width="3"/>
+    <text x="108" y="78" text-anchor="middle" fill="#1c1915" font-size="16" font-family="Segoe UI, sans-serif">Coop</text>
+    <text x="108" y="100" text-anchor="middle" fill="#1c4536" font-size="13" font-family="Segoe UI, sans-serif">6 ft × 3 ft</text>
+    <text x="108" y="140" text-anchor="middle" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">18 sq ft · 1.67 m²</text>
+    <rect x="220" y="36" width="280" height="168" fill="#f8efe4" stroke="#8a3e1d" stroke-width="3"/>
+    <text x="360" y="112" text-anchor="middle" fill="#1c1915" font-size="16" font-family="Segoe UI, sans-serif">Run</text>
+    <text x="360" y="134" text-anchor="middle" fill="#8a3e1d" font-size="13" font-family="Segoe UI, sans-serif">8 ft × 6 ft</text>
+    <text x="360" y="224" text-anchor="middle" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">48 sq ft · 4.46 m²</text>
+    <text x="24" y="258" fill="#4e483f" font-size="13" font-family="Segoe UI, sans-serif">6 hens at 3 sq ft indoors and 8 sq ft of run. Other allowances make other rectangles.</text>
+  </svg>
+  <figcaption>Rounded example for 6 standard laying hens: the 3 square foot indoor floor from the example table, and Penn State’s 8 square feet of run per hen. 48 × 0.09290304 = 4.46 square metres to two decimal places. The run is not in the indoor table.</figcaption>
+</figure>
+<aside class="next-step">
+  <p><strong>Next step:</strong> Floor area is only the start. Check <a href="/how-much-roost-space-per-chicken/">roost space</a> and <a href="/how-many-nesting-boxes-per-chicken/">nesting boxes</a> for the same flock.</p>
+</aside>
+<p>This page puts the published figures side by side and multiplies them by flock size. Adult birds only: chicks need less floor at first and more as they grow, which <a href="https://extension.psu.edu/space-should-increase-as-birds-grow">Penn State’s growth article</a> sets out separately. The RSPCA in the UK asks for at least 1 square metre of housing per bird where that is possible. After the floor, check <a href="/how-much-roost-space-per-chicken/">roost space</a>.</p>
 
 <h2 id="per-bird">How many square feet per chicken?</h2>
 <p>The table is coop floor and run per bird for a standard laying hen and for a bantam, and only where the source prints the number. A cell that says “not stated” is a page that does not give that figure. Large-chicken rows are not forced into either column; they are under the table. Square metres are square feet × 0.09290304, rounded to two decimal places. 1 × 0.09290304 = 0.09290304, shown as 0.09. 1.5 × 0.09290304 = 0.13935456, shown as 0.14. 2 × 0.09290304 = 0.18580608, shown as 0.19. 2.5 × 0.09290304 = 0.2322576, shown as 0.23. 3 × 0.09290304 = 0.27870912, shown as 0.28. 4 × 0.09290304 = 0.37161216, shown as 0.37. 5 × 0.09290304 = 0.4645152, shown as 0.46. 8 × 0.09290304 = 0.74322432, shown as 0.74. 10 × 0.09290304 = 0.9290304, shown as 0.93. A range in the table uses those rounded ends. Do not add a coop cell to a run cell.</p>
@@ -206,53 +278,6 @@ related: how-much-roost-space-per-chicken, how-many-nesting-boxes-per-chicken, h
 <p><strong>Also check:</strong> <a href="/how-much-roost-space-per-chicken/">how much roost space per chicken</a>, <a href="/how-many-nesting-boxes-per-chicken/">how many nesting boxes per chicken</a>, <a href="/how-much-ventilation-does-a-chicken-coop-need/">how much ventilation a chicken coop needs</a>, and <a href="/hardware-cloth-vs-chicken-wire/">hardware cloth vs chicken wire</a> for the mesh on the run.</p>
 <p>Bedding volume for a floor you already sized is a different calculation, on <a href="/how-much-bedding-for-chicken-coop/">how much bedding a chicken coop needs</a>.</p>
 
-<h2 id="calculator">Calculator</h2>
-<p>Choose a flock size, a bird size, and where the birds will spend the day. Free-range and coop-and-run use the same coop-floor sources. A yard does not shrink the coop. What changes is whether a run is the outdoor plan, an optional enclosure, or absent. “Indoors only” switches the coop to the figure Oregon State states for birds with no outdoor access.</p>
-<p>How many hens the eggs you eat imply is a different question, answered on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>.</p>
-<p>The RSPCA in the UK recommends keeping at least three hens. The arithmetic below still runs for one or two. Nest counts assume the birds are laying hens. Roosters do not need a nest box.</p>
-<form id="coop-calculator" class="calc">
-  <div class="field">
-    <label for="flock-size">Number of adult birds</label>
-    <input id="flock-size" name="flock-size" type="number" inputmode="numeric" min="1" max="40" value="6" required>
-    <p class="hint">Whole numbers from 1 to 40. The chart further down covers 2–20 standard hens and does not need JavaScript.</p>
-  </div>
-  <fieldset>
-    <legend>Bird size</legend>
-    <label class="choice">
-      <input type="radio" name="bird" value="bantam">
-      <span>Bantam <small>Penn State’s bantam row. Kentucky AEN-161 also prints bantam floor and run figures, and they are not a choice in this calculator. Oregon State, Florida, Delaware, and Minnesota do not publish a separate bantam allowance.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bird" value="standard" checked>
-      <span>Standard laying hen <small>The usual backyard layer, and the bird most of the extension pages are describing.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bird" value="large">
-      <span>Large chicken <small>Penn State’s “large chickens” row, heavier than the laying-hen row in the same table.</small></span>
-    </label>
-  </fieldset>
-  <fieldset>
-    <legend>Where they spend the day</legend>
-    <label class="choice">
-      <input type="radio" name="housing" value="freerange">
-      <span>Free-range by day <small>A yard outside the coop, shut in at night. No cited source gives a square-foot size for the yard itself.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="housing" value="run" checked>
-      <span>Coop and run <small>An enclosed run is the outdoor space. This is the usual backyard setup, and the one prefab listings are selling.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="housing" value="indoor">
-      <span>Indoors only <small>No outdoor access. Oregon State’s indoor figure changes for this case.</small></span>
-    </label>
-  </fieldset>
-  <button type="submit">Update figures</button>
-  <div id="calc-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The calculator needs JavaScript. The reference chart in the next section is in the page and works without it. It covers standard laying hens kept with a coop and a run.</p>
-</noscript>
-<script src="/assets/calculator.js" defer></script>
 
 <h2 id="chart">Reference chart for 2–20 standard hens</h2>
 <p>The long chart is standard laying hens with a coop and a run. The 1.5 square foot column is Penn State’s laying-hen minimum. The 3 square foot column is the rate where Oregon State (when birds have outdoor access), Florida’s house minimum, and the top of Penn State’s adult indoor range meet. The 5 square foot column is the top of Minnesota’s indoor range. Delaware’s 2–3 square feet sits inside that span and is not a separate column; the calculator lists it.</p>
@@ -311,7 +336,7 @@ related: how-much-roost-space-per-chicken, how-many-nesting-boxes-per-chicken, h
 <p>It does not size housing for chicks. Penn State’s growth article starts them at 0.25 square feet and steps the floor up with age until the adult indoor range. A brooder that is legal for week one is not a coop for a layer.</p>
 <p>It does not give a breed-by-breed table beyond bantam, standard laying hen, and Penn State’s large-chicken row. AEN-161 uses those same three sizes and adds a wire floor beside a deep-litter floor. Florida’s comment that dual-purpose birds may need more space than smaller layers is noted in the calculator and left without a number, because the publication does not supply one.</p>
 <p>It does not turn a winter into a new formula. Penn State’s point about bad weather is that indoor floor still has to be enough when the birds stay in, not that the summer coop may be smaller. Minnesota’s winter page talks about birds that would rather not go out in snow. It does not publish a different floor area for January. If a free-range flock will spend cold weeks shut in, the indoors-only result is the Oregon State case to read, and the with-outdoor coop result is still the night-housing case. They are different questions.</p>
-<p>Ventilation, dry litter, and predators are in the same extension pages and are not calculated here. Floor area does not fix a wet, closed shed. The mesh on the run, and how much of it a rectangle needs, is on <a href="/hardware-cloth-vs-chicken-wire/">hardware cloth vs chicken wire</a>. How much a hen eats is a separate allowance, on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>. This page is not veterinary advice.</p>
+<p>Ventilation, dry litter, and predators are in the same extension pages and are not calculated here. Floor area does not fix a wet, closed shed. The mesh on the run, and how much of it a rectangle needs, is on <a href="/hardware-cloth-vs-chicken-wire/">hardware cloth vs chicken wire</a>. How much a hen eats is a separate allowance, on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>.</p>
 
 <h2 id="faq">Common questions</h2>
 <h3 id="faq-sq-ft">How many square feet per chicken?</h3>

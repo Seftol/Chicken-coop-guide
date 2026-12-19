@@ -170,8 +170,8 @@ h3 {
 
 h1 {
   margin: 0.2rem 0 0.8rem;
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  max-width: 20ch;
+  font-size: clamp(1.7rem, 4.4vw, 2.45rem);
+  max-width: 22ch;
 }
 
 h2 {
@@ -263,14 +263,199 @@ blockquote {
   color: var(--ink-soft);
 }
 
-figure {
+figure,
+.diagram {
   margin: 1.2rem 0;
+  max-width: min(100%, 42rem);
+}
+
+.diagram {
+  padding: 0.75rem 0.85rem 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 11rem;
+}
+
+.diagram text {
+  font-size: 18px;
+}
+
+figcaption,
+.diagram figcaption {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-top: 0.55rem;
+}
+
+.short-answer {
+  margin: 0.4rem 0 1rem;
+  padding: 0.9rem 1rem 1rem;
+  max-width: min(100%, 42rem);
+  background: #eef4ef;
+  border: 1px solid #b7cfc2;
+  border-left: 5px solid var(--green);
+}
+
+.short-answer h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green);
+  max-width: none;
+}
+
+.short-answer p,
+.short-answer ul {
+  margin: 0.4rem 0 0;
+  max-width: none;
+}
+
+.short-answer ul {
+  padding-left: 1.15rem;
+}
+
+.on-this-page {
+  margin: 0.8rem 0 1.2rem;
+  padding: 0.7rem 0.9rem 0.8rem;
+  max-width: min(100%, 42rem);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.on-this-page h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  max-width: none;
+}
+
+.on-this-page ol {
+  margin: 0.2rem 0 0;
+  padding-left: 1.2rem;
+  max-width: none;
+  columns: 2;
+  column-gap: 1.4rem;
+}
+
+.on-this-page li {
+  break-inside: avoid;
+}
+
+.next-step {
+  margin: 1.1rem 0 1.3rem;
+  padding: 0.85rem 1rem;
+  max-width: min(100%, 42rem);
+  background: #f8efe4;
+  border: 1px solid #e0c7b0;
+  border-left: 5px solid var(--rust);
+}
+
+.next-step p {
+  margin: 0;
+  max-width: none;
+}
+
+.next-step strong {
+  color: var(--rust);
+}
+
+.tool-cards,
+.guide-cards {
+  list-style: none;
+  margin: 0.8rem 0 1.4rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.75rem;
+  max-width: none;
+}
+
+.tool-cards li,
+.guide-cards li,
+.guide-card {
+  margin: 0;
+  padding: 0.85rem 0.9rem 0.95rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.tool-cards a,
+.guide-cards a,
+.guide-card a {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.tool-cards p,
+.guide-cards p,
+.guide-card p {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  max-width: none;
+}
+
+.guide-groups {
+  max-width: none;
+}
+
+.guide-group {
+  margin: 1.4rem 0 0;
+}
+
+.guide-group h2 {
+  margin-top: 0;
+}
+
+.home-lead {
   max-width: var(--measure);
 }
 
-figcaption {
-  color: var(--muted);
+.link-preview {
+  position: absolute;
+  z-index: 20;
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(28, 25, 21, 0.12);
+  pointer-events: none;
+}
+
+.link-preview[hidden] {
+  display: none;
+}
+
+.link-preview strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.3;
+  margin-bottom: 0.3rem;
+}
+
+.link-preview span {
+  display: block;
+  color: var(--ink-soft);
   font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.footer-fine {
+  margin: 0.7rem 0 0;
+  font-size: 0.82rem;
+}
+
+.footer-fine a {
+  color: var(--muted);
 }
 
 .references li {
@@ -563,6 +748,10 @@ tbody th {
 
   h1 {
     max-width: none;
+  }
+
+  .on-this-page ol {
+    columns: 1;
   }
 
   .result-block thead {
