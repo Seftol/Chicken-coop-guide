@@ -39,6 +39,9 @@
     if (link.closest(".crumbs, .site-header, .site-nav, .site-footer, .skip, header, footer, nav.site-nav")) {
       return false;
     }
+    if (link.closest(".guide-index, .guide-cards")) {
+      return false;
+    }
     return true;
   }
 

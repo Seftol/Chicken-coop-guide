@@ -1558,6 +1558,24 @@ process.stdout.write(JSON.stringify({
         home = self.read("index.html")
         self.assertIn(f'{base}/assets/preview.js', home)
 
+    def test_preview_skips_guide_index_cards(self):
+        source = (ROOT / "assets" / "preview.js").read_text(encoding="utf-8")
+        content_link = source.split("function contentLink(link)", 1)[1].split(
+            "function ensurePopup", 1
+        )[0]
+        self.assertIn(".guide-index", content_link)
+        self.assertIn("return false", content_link)
+        self.assertIn(".guide-cards", content_link)
+        self.assertNotIn(".tool-cards", content_link)
+        self.assertNotIn(".next-step", content_link)
+        home = self.read("index.html")
+        guides = self.read("guides/index.html")
+        self.assertIn('class="guide-cards"', home)
+        self.assertIn('class="tool-cards"', home)
+        self.assertIn('class="guide-index"', guides)
+        article = self.read("coop-and-run-size/index.html")
+        self.assertIn('class="next-step"', article)
+
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
         articles = build.article_pages(build.load_pages(ROOT))
