@@ -11,11 +11,69 @@ sitemap: true
 related: why-chickens-stop-laying, do-chickens-need-heat-in-winter, how-to-keep-chicken-water-from-freezing, how-many-chickens-for-eggs
 ---
 <h1>How much do chickens eat? Feed per hen per day, week and bag (with calculator)</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>On Kentucky’s rule of thumb, a laying hen eats a quarter pound of complete feed a day, which is 113 grams when 0.25 × 453.59237 is rounded to the nearest gram. Seven days at that rate is 1.75 pounds. The Trust’s band is 100 to 120 grams a day. Rutgers’ 18 to 24 pounds a week for 10 birds is 1.8 to 2.4 pounds per hen per week. The bag table uses only the quarter-pound rate.</p>
+</aside>
+<h2 id="calculator">Calculator</h2>
+<p>The form repeats the bag arithmetic for 1 to 40 birds, a bag you type in pounds or kilograms, and three bird choices. Standard layer uses the quarter pound. Bantam keeps that same rate and says so, because Kentucky prints no bantam amount. Heavy breed uses 2.4 pounds per hen per week, the top of Rutgers’ 18 to 24 pounds a week for 10 layers, and the result says Rutgers did not assign that end to a heavy breed. The slider is your estimate of a cut in feed bought if you think foraging will replace some of the bag. It is not a published free-range percent. Kentucky’s own sentence runs the other way: free-range birds typically eat more. The bag table further down does not need JavaScript. It is the quarter-pound rate with no cut.</p>
+<form id="feed-calculator" class="calc" action="#bags">
+  <div class="field">
+    <label for="feed-birds">Number of birds</label>
+    <input id="feed-birds" name="birds" type="number" inputmode="numeric" min="1" max="40" value="4" required>
+    <p class="hint">Whole numbers from 1 to 40. The bag table further down includes 3, 4, 6, 8, 10, and 12.</p>
+  </div>
+  <fieldset>
+    <legend>Bird type</legend>
+    <label class="choice">
+      <input type="radio" name="bird" value="standard" checked>
+      <span>Standard layer <small>Kentucky ASC-191: a quarter pound of feed a day for each laying hen.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="bantam">
+      <span>Bantam <small>Kentucky says bantams eat less and prints no amount. This choice keeps the quarter-pound rate and says the result is not a bantam allowance.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="heavy">
+      <span>Heavy breed <small>Uses 2.4 lb per hen per week, the top of Rutgers’ layer range. Rutgers does not call that end a heavy breed. Kentucky says heavier hens eat more and prints no separate daily rate.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="feed-bag">Bag weight</label>
+    <input id="feed-bag" name="bag" type="text" inputmode="decimal" value="50" required>
+    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The table uses 50 lb, 40 lb, 25 kg, and 20 kg.</p>
+  </div>
+  <fieldset>
+    <legend>Bag unit</legend>
+    <label class="choice">
+      <input type="radio" name="unit" value="lb" checked>
+      <span>Pounds <small>50 and 40 are the pound bags in the table.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="unit" value="kg">
+      <span>Kilograms <small>Converted with ÷ 0.45359237 before the days are calculated. 25 kg is not 50 lb.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="feed-cut">Your estimate of a cut in purchased feed</label>
+    <input id="feed-cut" name="cut" type="range" min="0" max="50" step="5" value="0">
+    <p class="hint"><output class="cut-readout" id="cut-readout" for="feed-cut">0 percent</output>. From 0 to 50 percent, in steps of 5. This is your estimate of how much less feed you will buy. It is not a figure from the sources. The 50 percent end is a limit of this form. Leave it at 0 to match the table.</p>
+  </div>
+  <button type="submit">Show feed and bag length</button>
+  <div id="feed-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The bag table further down does not. It is the quarter-pound rate for 3, 4, 6, 8, 10, and 12 hens, with no purchased-feed cut.</p>
+</noscript>
+<script src="/assets/feed-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Calculator</a></li><li><a href="#sources">Daily and weekly figures</a></li><li><a href="#bags">How long a bag lasts</a></li><li><a href="#stages">Chicks, pullets, and layers</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<aside class="next-step">
+  <p><strong>Next step:</strong> Feed and water travel together. If a hen stops laying, start with the <a href="/why-chickens-stop-laying/#feed">feed and water items</a> on the laying checklist.</p>
+</aside>
 <p>A laying hen does not have one official daily ration. <a href="https://publications.mgcafe.uky.edu/files/ASC191.pdf">University of Kentucky Cooperative Extension, ASC-191</a>, “How Much Will My Chickens Eat?” (Jacquie Jacob and Tony Pescatore, issued 12-2012), prints a rule of thumb: each laying hen eats a quarter pound of feed a day. <a href="https://www.bhwt.org.uk/feeding-your-hens/">The British Hen Welfare Trust</a> prints 100 to 120 grams a day for an average-size adult hen. <a href="https://extension.rutgers.edu/fs148">Rutgers Cooperative Extension, FS148</a>, “Helpful Hints for Small Flock Management” (Henry Bignell and Michael Westendorf, April 2020; the sheet updates John Bezpa’s FS148), prints 18 to 24 pounds a week for 10 layers. This page shows those figures, what changes them, and how long a bag lasts if you apply the quarter-pound rule. It does not average the sources into a new number.</p>
-<p>It is general guidance from public pages, not veterinary advice. This site does not keep chickens, and it has not weighed a feeder or a bag. A pound in the conversions below is the international avoirdupois pound, 0.45359237 kilograms. An ounce is that pound divided by 16. Where a result is rounded, the sentence says so.</p>
-<div class="note">
-  <p><strong>Short answer.</strong> On Kentucky’s rule of thumb, a laying hen eats a quarter pound of complete feed a day. A quarter pound is 4 ounces, because a pound is 16 ounces. 0.25 × 453.59237 = 113.3980925 grams, which is 113 grams when rounded to the nearest gram. Seven days at that rate is 1.75 pounds. 1.75 × 0.45359237 = 0.7937866475 kilograms, which is 0.79 kilograms to two decimal places and 0.8 kilograms to one decimal place. The Trust’s band is 100 to 120 grams a day. Rutgers’ 18 to 24 pounds a week for 10 birds is 1.8 to 2.4 pounds per hen per week when each end is divided by 10. That division is arithmetic. Rutgers prints the amount per 10 birds. The bag table further down uses only the quarter-pound rate, and it is an estimate. Real bags move with the factors in the next sections, and with waste.</p>
-</div>
 
 <h2 id="sources">The daily and weekly figures</h2>
 <p>Each row is one published statement, or arithmetic that uses only that statement. Nothing in the table is a midpoint of the other rows.</p>
@@ -167,57 +225,6 @@ related: why-chickens-stop-laying, do-chickens-need-heat-in-winter, how-to-keep-
 </div>
 <p>How many hens you keep for eggs is a separate question, on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>. Floor and run space for that flock is on the <a href="/coop-and-run-size/">space guide</a>. More hens eat more feed. They also need the feeder length in the list above, which is not a floor area.</p>
 
-<h2 id="calculator">Calculator</h2>
-<p>The form repeats the bag arithmetic for 1 to 40 birds, a bag you type in pounds or kilograms, and three bird choices. Standard layer uses the quarter pound. Bantam keeps that same rate and says so, because Kentucky prints no bantam amount. Heavy breed uses 2.4 pounds per hen per week, the top of Rutgers’ 18 to 24 pounds a week for 10 layers, and the result says Rutgers did not assign that end to a heavy breed. The slider is your estimate of a cut in feed bought if you think foraging will replace some of the bag. It is not a published free-range percent. Kentucky’s own sentence runs the other way: free-range birds typically eat more. The table above does not need JavaScript. It is the quarter-pound rate with no cut.</p>
-<form id="feed-calculator" class="calc" action="#bags">
-  <div class="field">
-    <label for="feed-birds">Number of birds</label>
-    <input id="feed-birds" name="birds" type="number" inputmode="numeric" min="1" max="40" value="4" required>
-    <p class="hint">Whole numbers from 1 to 40. The table above includes 3, 4, 6, 8, 10, and 12.</p>
-  </div>
-  <fieldset>
-    <legend>Bird type</legend>
-    <label class="choice">
-      <input type="radio" name="bird" value="standard" checked>
-      <span>Standard layer <small>Kentucky ASC-191: a quarter pound of feed a day for each laying hen.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bird" value="bantam">
-      <span>Bantam <small>Kentucky says bantams eat less and prints no amount. This choice keeps the quarter-pound rate and says the result is not a bantam allowance.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bird" value="heavy">
-      <span>Heavy breed <small>Uses 2.4 lb per hen per week, the top of Rutgers’ layer range. Rutgers does not call that end a heavy breed. Kentucky says heavier hens eat more and prints no separate daily rate.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="feed-bag">Bag weight</label>
-    <input id="feed-bag" name="bag" type="text" inputmode="decimal" value="50" required>
-    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The table uses 50 lb, 40 lb, 25 kg, and 20 kg.</p>
-  </div>
-  <fieldset>
-    <legend>Bag unit</legend>
-    <label class="choice">
-      <input type="radio" name="unit" value="lb" checked>
-      <span>Pounds <small>50 and 40 are the pound bags in the table.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="unit" value="kg">
-      <span>Kilograms <small>Converted with ÷ 0.45359237 before the days are calculated. 25 kg is not 50 lb.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="feed-cut">Your estimate of a cut in purchased feed</label>
-    <input id="feed-cut" name="cut" type="range" min="0" max="50" step="5" value="0">
-    <p class="hint"><output class="cut-readout" id="cut-readout" for="feed-cut">0 percent</output>. From 0 to 50 percent, in steps of 5. This is your estimate of how much less feed you will buy. It is not a figure from the sources. The 50 percent end is a limit of this form. Leave it at 0 to match the table.</p>
-  </div>
-  <button type="submit">Show feed and bag length</button>
-  <div id="feed-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The form needs JavaScript. The bag table above does not. It is the quarter-pound rate for 3, 4, 6, 8, 10, and 12 hens, with no purchased-feed cut.</p>
-</noscript>
-<script src="/assets/feed-calculator.js" defer></script>
 
 <h2 id="practical">Treats, oyster shell, and storing the bag</h2>
 <p>Complete feed is the diet these pages describe. Kentucky says chickens need a feed that supplies protein, with the amino acids in balance, plus energy, vitamins, and minerals. Rutgers says to use a starter, then a grower, then a layer diet, and that pasture does not replace the stage-of-life feed. Oregon says a manufactured feed is a complete diet, and that small flocks usually do not need extra nutrients if that feed is all they eat.</p>
@@ -244,7 +251,7 @@ related: why-chickens-stop-laying, do-chickens-need-heat-in-winter, how-to-keep-
 <h2 id="limits">What this page does not decide</h2>
 <p>It does not pick the quarter pound over 100 to 120 grams over 1.8 to 2.4 pounds a week. Those are three published statements. It does not turn 3.5 pounds of feed per dozen eggs into a daily intake. It does not invent a bantam percentage. The calculator’s bantam choice says that in the result. It does not treat the top of Rutgers’ layer range as a weighed heavy breed. The heavy choice is labeled as that top end.</p>
 <p>It does not apply the Trust’s account of United Kingdom scraps law outside the United Kingdom. It does not size the coop. Allowances for floor and run are on the <a href="/coop-and-run-size/">space guide</a>. It does not decide why a hen stopped laying. That checklist is the <a href="/why-chickens-stop-laying/">laying guide</a>. It does not copy the winter feed disagreement onto this page. That comparison stays on <a href="/do-chickens-need-heat-in-winter/#feed">do chickens need heat in winter</a>.</p>
-<p>It does not claim a percentage of flocks, a breed-by-breed gram table the cited pages do not print, or a result this site measured. Nothing on this page is a test. It is not veterinary advice.</p>
+<p>It does not claim a percentage of flocks, a breed-by-breed gram table the cited pages do not print, or a result this site measured. Nothing on this page is a test.</p>
 
 <h2 id="references">References</h2>
 <p>Pages and the PDF were read on 7 December 2026. Dates in the entries are the dates those documents print, except where the note says a date is absent.</p>

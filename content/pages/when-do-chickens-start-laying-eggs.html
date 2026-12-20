@@ -10,11 +10,71 @@ sitemap: true
 related: how-many-chickens-for-eggs, why-chickens-stop-laying, how-many-nesting-boxes-per-chicken, how-much-do-chickens-eat
 ---
 <h1>When do chickens start laying eggs? Age, season and a first-egg date calculator</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>Most pullets start at roughly 16 to 24 weeks. NC State prints that range. Minnesota says around six months. Ask Extension says 16 to 20 weeks, depending on breed, light, and feed. Those statements are not averaged here. Short days can hold the first egg back after the bird is old enough.</p>
+</aside>
+<h2 id="calculator">First-egg date estimator</h2>
+<p>The form adds a week band to the hatch date. A week is 7 days. The four bands are this site’s estimate, derived from the ranges above. They are not ages those pages print for each group, and they are not a guarantee for one bird.</p>
+<ul>
+  <li><strong>Commercial hybrid layer (ISA Brown, Hy-Line, and similar): 16 to 21 weeks.</strong> 16 × 7 = 112 days. 21 × 7 = 147 days. The early end is the early end of the NC State and Ask Extension ranges. The later end is the week that contains the ISA Brown age at 50% production: 145 days is 20 weeks and 5 days, inside week 21. Hy-Line is named only as another commercial hybrid. This page does not cite a Hy-Line age.</li>
+  <li><strong>Leghorn or other light production breed: 16 to 22 weeks.</strong> 22 × 7 = 154 days. The early end is again 16 weeks. The later end is inside NC State’s 24 weeks and is not a Leghorn age the Conservancy printed. The band is earlier than the “not sure” band because Leghorns are described as precocious layers.</li>
+  <li><strong>Heritage, dual-purpose, or heavy breed: 18 to 26 weeks.</strong> 18 × 7 = 126 days. 26 × 7 = 182 days. The early end is later than the commercial early end. The later end is 182 days, near Minnesota’s “around six months,” which that page does not print as 182 days. The band is this site’s estimate for birds that tend to take longer, from Penn State’s note on non-production breeds. It is not a heritage age Penn State printed.</li>
+  <li><strong>Not sure: 16 to 24 weeks.</strong> 24 × 7 = 168 days. This band is NC State’s 16 to 24 weeks, the widest extension range on this page that is stated in weeks.</li>
+</ul>
+<p>The short-day note uses a second rule that is also this page’s, not a calendar an extension page printed. If any date in the window falls in October, November, December, January, or February, and you chose the Northern Hemisphere, the result says that shortening or short days often delay the start until late winter or spring unless supplemental light is used. In the Southern Hemisphere those months are April, May, June, July, and August. A window that ends in September in the north does not get that note. September is outside the northern list.</p>
+<form id="first-egg-calculator" class="calc" action="#calculator">
+  <div class="field">
+    <label for="hatch-date">Hatch date</label>
+    <input id="hatch-date" name="hatch" type="date" required>
+    <p class="hint">The day the pullet hatched. The form adds whole weeks of 7 days. Years from 1980 to 2100.</p>
+  </div>
+  <div class="field">
+    <label for="bird-type">Bird type</label>
+    <select id="bird-type" name="bird">
+      <option value="hybrid">Commercial hybrid layer (ISA Brown, Hy-Line, etc.)</option>
+      <option value="leghorn">Leghorn / light production breed</option>
+      <option value="heritage">Heritage / dual-purpose / heavy breed</option>
+      <option value="unsure" selected>Not sure</option>
+    </select>
+    <p class="hint">The week numbers are the bands in the list above. They are this site’s estimate, derived from the cited ranges.</p>
+  </div>
+  <div class="field">
+    <label for="hemisphere">Hemisphere</label>
+    <select id="hemisphere" name="hemisphere">
+      <option value="northern" selected>Northern Hemisphere</option>
+      <option value="southern">Southern Hemisphere</option>
+    </select>
+    <p class="hint">Used only for the short-day note. Northern months in that note are October through February. Southern months are April through August.</p>
+  </div>
+  <button type="submit">Show the date window</button>
+  <div id="first-egg-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The week bands above do not. Add the minimum and maximum weeks, times 7 days, to the hatch date. If any date in that window falls in October through February in the Northern Hemisphere, or April through August in the Southern Hemisphere, shortening or short days often delay the first egg until late winter or spring unless supplemental light is used. See <a href="#day-length">day length</a>.</p>
+</noscript>
+<script src="/assets/first-egg-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Date estimator</a></li><li><a href="#ages">Ages the sources print</a></li><li><a href="#day-length">Day length</a></li><li><a href="#signs">Signs of lay</a></li><li><a href="#references">Sources</a></li></ol></nav>
+
+<figure class="diagram" id="age-diagram">
+  <svg viewBox="0 0 640 160" role="img" aria-labelledby="age-title age-desc">
+    <title id="age-title">First-egg ages printed on this page</title>
+    <desc id="age-desc">NC State prints 16 to 24 weeks. Ask Extension prints 16 to 20 weeks. Minnesota says around six months. The estimator bands are this site’s estimate, not a guarantee.</desc>
+    <line x1="40" y1="70" x2="600" y2="70" stroke="#d2c4ae" stroke-width="8"/>
+    <line x1="120" y1="70" x2="520" y2="70" stroke="#1c4536" stroke-width="8"/>
+    <text x="120" y="48" text-anchor="middle" fill="#1c4536" font-size="13" font-family="Segoe UI, sans-serif">16 weeks</text>
+    <text x="520" y="48" text-anchor="middle" fill="#1c4536" font-size="13" font-family="Segoe UI, sans-serif">24 weeks</text>
+    <text x="320" y="108" text-anchor="middle" fill="#1c1915" font-size="14" font-family="Segoe UI, sans-serif">NC State: 16 to 24 weeks</text>
+    <text x="320" y="132" text-anchor="middle" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">Ask Extension 16 to 20 · Minnesota around six months</text>
+  </svg>
+  <figcaption>The shaded span is NC State’s 16 to 24 weeks. Other pages print other ages. The calculator bands are labeled as this site’s estimate.</figcaption>
+</figure>
+<aside class="next-step">
+  <p><strong>Next step:</strong> Once the eggs are coming, work out <a href="/how-many-chickens-for-eggs/">how many chickens you need for eggs</a>.</p>
+</aside>
 <p>A pullet does not have one official first-egg day. Extension pages print different ages, and short days can hold the first egg back after the bird is old enough. This page lines those ages up, lists signs that lay is close, and estimates a date window from a hatch date. Once the eggs are coming, how many hens a household needs is on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>.</p>
-<p>This site does not keep chickens. It has not timed a first egg. The notes below are from the public pages in the sources, not veterinary advice.</p>
-<div class="note">
-  <p><strong>Short answer.</strong> Most pullets start at roughly 16 to 24 weeks. That range is <a href="https://sampson.ces.ncsu.edu/news/backyard-flock-egg-production-3/">NC State Extension</a> (Margaret Ross, 20 June 2025), which also says the timing depends on conditions and breed. <a href="https://extension.umn.edu/small-scale-poultry/raising-chickens-eggs">University of Minnesota Extension</a> says hens begin at around six months. <a href="https://ask.extension.org/kb/faq.php?id=382309">Ask Extension</a> (Jacquie Jacob, 18 January 2017) says they can start anywhere from 16 to 20 weeks, depending on breed, light, and feed. Those three statements are not averaged here. Commercial hybrid layers are bred to start early: the <a href="https://www.isa-poultry.com/documents/1399/ISA_Brown_EU_CS_product_guide_cage_EN_L6230-1.pdf">ISA Brown product guide</a> lists age at 50% production as 145. 145 ÷ 7 = 20 weeks and 5 days, about 21 weeks, so the first eggs in a flock come before that age. Leghorns have been described as precocious layers since the 1880s. <a href="https://livestockconservancy.org/leghorn-chicken/">The Livestock Conservancy</a> quotes an 1881 <cite>Poultry Bulletin</cite> description of them as “precocious layers.” Heavier heritage, dual-purpose, and other non-production breeds generally take longer. <a href="https://extension.psu.edu/preparing-pullets-what-to-expect-for-the-transition-to-lay">Penn State Extension</a> says timing may need to be adjusted for non-production breeds and strains. That is a tendency. Penn State does not print a week number for those breeds.</p>
-</div>
 
 <h2 id="ages">The ages the sources print</h2>
 <p>Each row is one published statement. Nothing in the table is a midpoint of the other rows.</p>
@@ -73,46 +133,6 @@ related: how-many-chickens-for-eggs, why-chickens-stop-laying, how-many-nesting-
 <p>The first eggs are usually small, and egg size tends to increase as the hen gets older. That size pattern is stated generally. It is not a weight from the pages linked here. Peak production is a different figure. NC State puts peak production of egg laying at around 32 to 34 weeks of age, which is a rate of lay, not an egg size.</p>
 <p>Around the start of lay, change from a grower feed to a layer feed and offer calcium. Minnesota says a laying hen diet should contain crushed oyster shell for egg production. The ages at which other pages switch rations, and the protein and calcium figures they print, are on <a href="/how-much-do-chickens-eat/#stages">how much chickens eat</a>. This page does not add a calcium percentage.</p>
 
-<h2 id="calculator">First-egg date estimator</h2>
-<p>The form adds a week band to the hatch date. A week is 7 days. The four bands are this site’s estimate, derived from the ranges above. They are not ages those pages print for each group, and they are not a guarantee for one bird.</p>
-<ul>
-  <li><strong>Commercial hybrid layer (ISA Brown, Hy-Line, and similar): 16 to 21 weeks.</strong> 16 × 7 = 112 days. 21 × 7 = 147 days. The early end is the early end of the NC State and Ask Extension ranges. The later end is the week that contains the ISA Brown age at 50% production: 145 days is 20 weeks and 5 days, inside week 21. Hy-Line is named only as another commercial hybrid. This page does not cite a Hy-Line age.</li>
-  <li><strong>Leghorn or other light production breed: 16 to 22 weeks.</strong> 22 × 7 = 154 days. The early end is again 16 weeks. The later end is inside NC State’s 24 weeks and is not a Leghorn age the Conservancy printed. The band is earlier than the “not sure” band because Leghorns are described as precocious layers.</li>
-  <li><strong>Heritage, dual-purpose, or heavy breed: 18 to 26 weeks.</strong> 18 × 7 = 126 days. 26 × 7 = 182 days. The early end is later than the commercial early end. The later end is 182 days, near Minnesota’s “around six months,” which that page does not print as 182 days. The band is this site’s estimate for birds that tend to take longer, from Penn State’s note on non-production breeds. It is not a heritage age Penn State printed.</li>
-  <li><strong>Not sure: 16 to 24 weeks.</strong> 24 × 7 = 168 days. This band is NC State’s 16 to 24 weeks, the widest extension range on this page that is stated in weeks.</li>
-</ul>
-<p>The short-day note uses a second rule that is also this page’s, not a calendar an extension page printed. If any date in the window falls in October, November, December, January, or February, and you chose the Northern Hemisphere, the result says that shortening or short days often delay the start until late winter or spring unless supplemental light is used. In the Southern Hemisphere those months are April, May, June, July, and August. A window that ends in September in the north does not get that note. September is outside the northern list.</p>
-<form id="first-egg-calculator" class="calc" action="#calculator">
-  <div class="field">
-    <label for="hatch-date">Hatch date</label>
-    <input id="hatch-date" name="hatch" type="date" required>
-    <p class="hint">The day the pullet hatched. The form adds whole weeks of 7 days. Years from 1980 to 2100.</p>
-  </div>
-  <div class="field">
-    <label for="bird-type">Bird type</label>
-    <select id="bird-type" name="bird">
-      <option value="hybrid">Commercial hybrid layer (ISA Brown, Hy-Line, etc.)</option>
-      <option value="leghorn">Leghorn / light production breed</option>
-      <option value="heritage">Heritage / dual-purpose / heavy breed</option>
-      <option value="unsure" selected>Not sure</option>
-    </select>
-    <p class="hint">The week numbers are the bands in the list above. They are this site’s estimate, derived from the cited ranges.</p>
-  </div>
-  <div class="field">
-    <label for="hemisphere">Hemisphere</label>
-    <select id="hemisphere" name="hemisphere">
-      <option value="northern" selected>Northern Hemisphere</option>
-      <option value="southern">Southern Hemisphere</option>
-    </select>
-    <p class="hint">Used only for the short-day note. Northern months in that note are October through February. Southern months are April through August.</p>
-  </div>
-  <button type="submit">Show the date window</button>
-  <div id="first-egg-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The form needs JavaScript. The week bands above do not. Add the minimum and maximum weeks, times 7 days, to the hatch date. If any date in that window falls in October through February in the Northern Hemisphere, or April through August in the Southern Hemisphere, shortening or short days often delay the first egg until late winter or spring unless supplemental light is used. See <a href="#day-length">day length</a>.</p>
-</noscript>
-<script src="/assets/first-egg-calculator.js" defer></script>
 
 <h2 id="still-no-eggs">Still no eggs?</h2>
 <p>Work through the short list before treating a quiet nest as a health crisis. The full checklist, including hens that have already been laying, is on <a href="/why-chickens-stop-laying/#checklist">why chickens stop laying</a>.</p>

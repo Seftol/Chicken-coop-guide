@@ -116,6 +116,7 @@ class SiteBuildTests(unittest.TestCase):
         sitemap = self.read("sitemap.xml")
         self.assertIn(f"{self.config['baseUrl']}/coop-and-run-size/", sitemap)
         self.assertIn(f"{self.config['baseUrl']}/guides/", sitemap)
+        self.assertIn(f"{self.config['baseUrl']}/disclaimer/", sitemap)
         self.assertNotIn("404.html", sitemap)
         robots = self.read("robots.txt")
         self.assertIn(f"Sitemap: {self.config['baseUrl']}/sitemap.xml", robots)
@@ -255,7 +256,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn("data-affiliate", page)
         base = self.config["basePath"]
         self.assertIn(f'<a href="{base}/guides/" aria-current="page">Guides</a>', page)
-        listing = page.split('<ul class="guide-index" id="guide-index">', 1)[1].split("</ul>", 1)[0]
+        listing = page.split('<div id="guide-index"', 1)[1].split("</div>", 1)[0]
+        self.assertIn("Planning the coop", listing)
+        self.assertIn("Eggs and laying", listing)
+        self.assertIn("Flock care", listing)
         titles = (
             "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)",
             "Chickens stopped laying? Common causes, checklist and sources",
@@ -269,9 +273,11 @@ class SiteBuildTests(unittest.TestCase):
         for title, blurb in zip(titles, blurbs):
             self.assertIn(title, listing, title)
             self.assertIn(blurb, listing, title)
-        self.assertLess(listing.index(titles[0]), listing.index(titles[1]))
-        self.assertLess(listing.index(titles[1]), listing.index(titles[2]))
-        for excluded in ("All guides", "Privacy policy", "Affiliate disclosure", "Page not found"):
+        self.assertLess(listing.index("Planning the coop"), listing.index(titles[0]))
+        self.assertLess(listing.index(titles[0]), listing.index("Eggs and laying"))
+        self.assertLess(listing.index("Eggs and laying"), listing.index(titles[2]))
+        self.assertLess(listing.index(titles[2]), listing.index(titles[1]))
+        for excluded in ("All guides", "Privacy policy", "Affiliate disclosure", "Page not found", "Disclaimer"):
             self.assertNotIn(excluded, listing)
         for path in ("/coop-and-run-size/", "/why-chickens-stop-laying/", "/how-many-chickens-for-eggs/"):
             self.assertIn(f'href="{base}{path}"', listing)
@@ -310,6 +316,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertLess(rendered.index("Older guide"), rendered.index("Same day, later path"))
         self.assertLess(rendered.index("Same day, later path"), rendered.index(f"Newer {name}"))
         self.assertIn('href="/older/"', rendered)
+        self.assertIn("Other guides", rendered)
         meta = {"path": "/guides/", "source": "guides.html", "affiliate": False}
         with self.assertRaises(build.BuildError):
             build.prepare_body("<h1>All guides</h1>", meta, self.config, self.guidelines, pages)
@@ -603,8 +610,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn(f'{self.config["basePath"]}/assets/vent-calculator.js', page)
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("7.68 square inches", page)
         self.assertIn("49.548288", page)
         self.assertIn("460.8", page)
@@ -687,8 +693,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("113.3980925", page)
         self.assertIn("0.7937866475", page)
         self.assertIn("116.638038", page)
@@ -799,8 +804,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("75 percent water", page)
         self.assertIn("more than 70 percent", page)
         self.assertIn("0.90718474", page)
@@ -847,12 +851,13 @@ process.stdout.write(JSON.stringify({
             "heating a coop in winter",
         ):
             self.assertNotIn(phrase, home, phrase)
-        self.assertIn("United States, the United Kingdom, Canada, or Australia", home)
-        self.assertIn("university extension services", home)
-        self.assertIn("This site does not keep chickens", home)
-        self.assertIn("Nothing here is a local law", home)
-        self.assertIn('<div id="home-articles">', home)
-        block = home.split('<div id="home-articles">', 1)[1].split("</div>", 1)[0]
+        self.assertIn("Calculators and tools", home)
+        self.assertIn("Planning the coop", home)
+        self.assertIn("Eggs and laying", home)
+        self.assertIn("Flock care", home)
+        self.assertNotIn("This site does not keep chickens", home)
+        self.assertIn('<div id="home-articles"', home)
+        block = home.split('<div id="home-articles"', 1)[1].split("</div>", 1)[0]
         articles = build.article_pages(build.load_pages(ROOT))
         self.assertGreaterEqual(len(articles), 8)
         base = self.config["basePath"]
@@ -862,9 +867,8 @@ process.stdout.write(JSON.stringify({
             self.assertIn(article["description"], block, article["path"])
         for excluded in ("Privacy policy", "All guides", "Affiliate disclosure", "Page not found"):
             self.assertNotIn(excluded, block)
-        titles = [article["title"] for article in articles]
-        for earlier, later in zip(titles, titles[1:]):
-            self.assertLess(block.index(earlier), block.index(later), (earlier, later))
+        self.assertIn(f'href="{base}/coop-and-run-size/#calculator"', home)
+        self.assertIn(f'href="{base}/how-many-chickens-for-eggs/#calculator"', home)
 
         pages = [
             _article("Older guide", "The first article.", "/older/", "2026-01-02"),
@@ -888,6 +892,7 @@ process.stdout.write(JSON.stringify({
         self.assertLess(rendered.index("Older guide"), rendered.index("Same day, later path"))
         self.assertLess(rendered.index("Same day, later path"), rendered.index(f"Newer {name}"))
         self.assertIn('href="/older/"', rendered)
+        self.assertIn("Other guides", rendered)
         meta = {"path": "/", "source": "index.html", "affiliate": False}
         with self.assertRaises(build.BuildError):
             build.prepare_body("<h1>Home</h1>", meta, self.config, self.guidelines, pages)
@@ -922,6 +927,7 @@ process.stdout.write(JSON.stringify({
             "guides/index.html",
             "privacy/index.html",
             "affiliate-disclosure/index.html",
+            "disclaimer/index.html",
             "404.html",
         ):
             self.assertNotIn('class="related"', self.read(relative), relative)
@@ -982,8 +988,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("620 square feet", page)
         self.assertIn("57.5998848", page)
         self.assertIn("155 linear feet", page)
@@ -1095,8 +1100,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("28.3168", page)
         self.assertIn("7.62", page)
         self.assertIn("10.16", page)
@@ -1267,8 +1271,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertNotIn("we tested", page.lower())
         self.assertIn("16 to 21 weeks", page)
         self.assertIn("16 to 22 weeks", page)
@@ -1380,8 +1383,7 @@ process.stdout.write(JSON.stringify({
         self.assertNotIn("Affiliate links.", page)
         self.assertNotIn("data-affiliate", page)
         self.assertNotIn('rel="sponsored"', page)
-        self.assertIn("This site does not keep chickens", page)
-        self.assertIn("not veterinary advice", page)
+        self.assertNotIn("This site does not keep chickens", page)
         self.assertIn("not a guarantee", page)
         self.assertNotIn("we tested", page.lower())
         self.assertIn("30 days", page)
@@ -1524,6 +1526,37 @@ process.stdout.write(JSON.stringify({
         self.assertIn("younger than the about 6 to 8 weeks", payload["smallHtml"])
         self.assertIn("about the same size as the adults", payload["adultHtml"])
         self.assertNotIn("6 to 8 weeks", payload["adultHtml"])
+
+    def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
+        disclaimer = self.read("disclaimer/index.html")
+        self.assertIn("does not keep chickens", disclaimer)
+        self.assertIn("not veterinary advice", disclaimer)
+        self.assertIn("Nothing here is a local law", disclaimer)
+        base = self.config["basePath"]
+        for path in self.dist.rglob("*.html"):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(f'href="{base}/disclaimer/"', text, path)
+            self.assertIn('class="footer-fine"', text, path)
+            if path.name != "index.html" or path.parent.name != "disclaimer":
+                body = text.split("<main", 1)[1].split("</main>", 1)[0]
+                if path.parent.name != "disclaimer":
+                    self.assertNotIn(f'href="{base}/disclaimer/"', body, path)
+        articles = build.article_pages(build.load_pages(ROOT))
+        for article in articles:
+            page = self.read(article["path"].strip("/") + "/index.html")
+            self.assertIn('class="short-answer"', page, article["path"])
+            self.assertLess(page.index("<h1>"), page.index('class="short-answer"'), article["path"])
+            self.assertIn('class="on-this-page"', page, article["path"])
+            self.assertIn('class="next-step"', page, article["path"])
+            self.assertNotIn("This site does not keep chickens", page, article["path"])
+        previews = json.loads(self.read("assets/previews.json"))
+        self.assertIn("/coop-and-run-size/", previews)
+        self.assertEqual(
+            previews["/coop-and-run-size/"]["title"],
+            "Chicken coop dimensions: what size coop for 2–20 hens (ft and m)",
+        )
+        home = self.read("index.html")
+        self.assertIn(f'{base}/assets/preview.js', home)
 
     def test_every_article_has_at_least_three_inbound_links(self):
         counts = inbound_anchor_counts(self.dist, self.config["basePath"])
@@ -2034,7 +2067,7 @@ def expected_built_paths(root: Path = ROOT) -> set[str]:
         for path in assets.rglob("*"):
             if path.is_file():
                 paths.add(path.relative_to(root).as_posix())
-    paths.update({"sitemap.xml", "robots.txt", ".nojekyll"})
+    paths.update({"sitemap.xml", "robots.txt", ".nojekyll", "assets/previews.json"})
     cname = str(build.load_config(root).get("cname", "")).strip()
     if cname:
         paths.add("CNAME")

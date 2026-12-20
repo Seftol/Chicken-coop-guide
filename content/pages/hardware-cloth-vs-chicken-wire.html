@@ -11,11 +11,95 @@ sitemap: true
 related: coop-and-run-size, how-much-ventilation-does-a-chicken-coop-need, how-many-nesting-boxes-per-chicken, how-much-roost-space-per-chicken
 ---
 <h1>Hardware cloth vs chicken wire: which mesh actually keeps predators out?</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>Where a predator can reach a bird, use hardware cloth or other welded wire. Chicken wire is not that barrier: the eXtension page says a least weasel, which fits through a 1/4-inch hole, typically gets through it. Bury hardware cloth at least 12 inches where Kentucky and the eXtension page say to, or follow Maryland’s foot-down, then outward, apron.</p>
+</aside>
+<h2 id="calculator">Calculator</h2>
+<p>The form is the same arithmetic for a rectangle you type. Length, width, and height are in feet or in metres. The apron or bury depth is in inches with feet, and in centimetres with metres. The default depth is 12 inches. In metres the matching round figure is 30 centimetres, which is 12 inches rounded to the nearest centimetre, because 30.48 is nearer 30 than 31. The eXtension page prints 30.5 centimetres, the one-decimal rounding, not 30. Switching units does not convert the numbers you already typed. Twenty feet is not twenty metres. Roll width and roll length are the size printed on the roll you are buying. Example widths are 3 feet, 4 feet, and 1 metre. Those examples are not a catalogue. The worked example further down does not need JavaScript.</p>
+<form id="mesh-calculator" class="calc" action="#example">
+  <div class="field">
+    <label for="mesh-length">Run length <span id="run-unit">feet</span></label>
+    <input id="mesh-length" name="runLength" type="text" inputmode="decimal" value="20" required>
+  </div>
+  <div class="field">
+    <label for="mesh-width">Run width</label>
+    <input id="mesh-width" name="width" type="text" inputmode="decimal" value="10" required>
+  </div>
+  <div class="field">
+    <label for="mesh-height">Run height</label>
+    <input id="mesh-height" name="height" type="text" inputmode="decimal" value="6" required>
+    <p class="hint">Each side greater than 0, up to 500, with at most 3 decimal places. The worked example further down is 20 by 10 by 6 feet.</p>
+  </div>
+  <fieldset>
+    <legend>Unit</legend>
+    <label class="choice">
+      <input type="radio" name="unit" value="ft" checked>
+      <span>Feet <small>The apron depth is then in inches. Square metres shown in the result are square feet × 0.09290304.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="unit" value="m">
+      <span>Metres <small>The apron depth is then in centimetres. Square feet in the result are square metres ÷ 0.09290304.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="mesh-apron">Apron or bury depth <span id="apron-unit">inches</span></label>
+    <input id="mesh-apron" name="apron" type="text" inputmode="decimal" value="12" required>
+    <p class="hint">0 or more, up to 96 inches or 250 centimetres. Default 12 inches. 30 centimetres is 12 inches rounded to the nearest centimetre (12 × 2.54 = 30.48). For Maryland’s L, type 20 or 22 inches, the foot of depth plus the 8 or 10 inches turned outward.</p>
+  </div>
+  <fieldset>
+    <legend>Roof</legend>
+    <label class="choice">
+      <input type="radio" name="roof" value="yes" checked>
+      <span>Covered <small>Roof area is length × width, added to the walls and the skirt.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="roof" value="no">
+      <span>Not covered <small>Roof area is 0. The walls and the skirt are still counted.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="mesh-roll-width">Roll width <span id="roll-unit">feet</span></label>
+    <input id="mesh-roll-width" name="rollWidth" type="text" inputmode="decimal" value="4" required>
+    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The example uses a 4 foot roll. 3 feet and 1 metre are other widths you might type. They are not prices.</p>
+  </div>
+  <div class="field">
+    <label for="mesh-roll-length">Roll length</label>
+    <input id="mesh-roll-length" name="rollLength" type="text" inputmode="decimal" value="50" required>
+    <p class="hint">The length of one roll, in the same unit as the run. The example is 50 feet. The result rounds the number of rolls up.</p>
+  </div>
+  <button type="submit">Show the mesh</button>
+  <div id="mesh-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The 20 by 10 foot example further down does not.</p>
+</noscript>
+<script src="/assets/mesh-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Calculator</a></li><li><a href="#comparison">What each mesh is for</a></li><li><a href="#digging">Burial and the apron</a></li><li><a href="#example">20 by 10 foot run</a></li><li><a href="#faq">Questions</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<figure class="diagram" id="mesh-diagram">
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="mesh-title mesh-desc">
+    <title id="mesh-title">Hardware cloth hole, chicken wire, and a 12-inch bury</title>
+    <desc id="mesh-desc">A least weasel squeezes through a hole as small as 1/4 inch and typically gets through chicken wire. Buried hardware cloth goes at least 12 inches down on the pages that print that depth.</desc>
+    <rect x="40" y="36" width="70" height="70" fill="none" stroke="#1c4536" stroke-width="3"/>
+    <text x="75" y="128" text-anchor="middle" fill="#1c4536" font-size="13" font-family="Segoe UI, sans-serif">1/4 in hole</text>
+    <path d="M160 40 h70 v70 h-70 z" fill="none" stroke="#8a3e1d" stroke-width="2"/>
+    <path d="M160 40 l70 70 M230 40 l-70 70" stroke="#8a3e1d" stroke-width="1.5"/>
+    <text x="195" y="128" text-anchor="middle" fill="#8a3e1d" font-size="13" font-family="Segoe UI, sans-serif">Chicken wire</text>
+    <line x1="320" y1="40" x2="320" y2="150" stroke="#1c4536" stroke-width="4"/>
+    <line x1="300" y1="110" x2="420" y2="110" stroke="#d2c4ae" stroke-width="2"/>
+    <text x="360" y="100" fill="#3a342c" font-size="12" font-family="Segoe UI, sans-serif">ground</text>
+    <text x="332" y="140" fill="#1c4536" font-size="13" font-family="Segoe UI, sans-serif">12 in down</text>
+    <text x="40" y="180" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">Maryland’s other shape: 12 in down, then 8 to 10 in outward. Both legs stay in the ground.</text>
+  </svg>
+  <figcaption>Hole size and burial are the two measurements these pages actually print. The drawing is a reminder of those figures, not a product this site tried.</figcaption>
+</figure>
+<aside class="next-step">
+  <p><strong>Next step:</strong> Mesh covers the run you already sized. Floor and run allowances are on the <a href="/coop-and-run-size/">space guide</a>.</p>
+</aside>
 <p>Five extension pages describe the mesh, the burial, and the cover. They do not print one product size, and they do not print a price. <a href="https://poultry.extension.org/articles/poultry-management/predator-management-for-small-and-backyard-poultry-flocks/">“Predator Management for Small and Backyard Poultry Flocks,”</a> on the cooperative extension poultry site, says a least weasel squeezes through a hole as small as 1/4 inch and typically gets through chicken wire. <a href="https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/ID245.pdf">University of Kentucky Cooperative Extension, ID-245</a>, prints the same 1/4-inch hole and says to bury hardware cloth at least 12 inches. <a href="https://extension.colostate.edu/resource/chickens-and-predators/">Colorado State University Extension, “Chickens and Predators,”</a> says 2-by-3-inch welded wire is less expensive and that you lose fewer birds with 1-by-2-inch mesh or smaller welded wire. <a href="https://extension.okstate.edu/fact-sheets/protecting-small-poultry-flocks-from-predators">Oklahoma State University Extension, AFS-8221</a>, says hardware cloth or screen on windows and doors should have holes smaller than 1 inch. This page lines those sentences up. It does not average them into a new opening.</p>
-<p>It is general guidance from public pages, not veterinary advice. This site does not keep chickens, and it has not built a run or tested a mesh. A length in centimetres is the inch figure × 2.54. Square metres are square feet × 0.09290304. Where a product is rounded, the sentence says so.</p>
-<div class="note">
-  <p><strong>Short answer.</strong> Where a predator can reach a bird, use hardware cloth or other welded wire, and size the holes from the sentences these pages actually print. Chicken wire is not that barrier: the eXtension page says a least weasel, which fits through a 1/4-inch hole, typically gets through it. Colorado State lists chicken wire as one overhead cover against hawks and owls, beside welded wire and game-bird netting. None of these pages names a 1/2-inch hardware cloth. A 1/2-inch opening is smaller than Oklahoma’s “smaller than 1 inch,” and it is larger than the 1/4-inch hole a least weasel uses. Bury hardware cloth at least 12 inches where Kentucky and the eXtension page say to, or follow Maryland’s foot-down, then outward, apron.</p>
-</div>
 
 <h2 id="comparison">What each mesh is for</h2>
 <p>Each row is a mesh these pages name, or a size people ask about that these pages do not name. A cell says so when the page does not print that detail. Nothing in the table is a paw measurement or a product this site tried.</p>
@@ -114,66 +198,6 @@ related: coop-and-run-size, how-much-ventilation-does-a-chicken-coop-need, how-m
 <p>A roll 4 feet wide covers 620 ÷ 4 = 155 linear feet of that roll. 155 × 0.3048 = 47.244 metres. A roll 50 feet long then covers 155 ÷ 50 = 3.1 roll-lengths, which is 4 rolls when rounded up. The 0.1 is why the count rounds up. The 4 rolls do not include overlaps, corners, or offcuts. The 360 square feet of wall includes the door opening, so a cut list could use less there and would still add the overlaps. Floor space for the birds is not in this arithmetic. It is on the <a href="/coop-and-run-size/">space guide</a>.</p>
 <p>Maryland’s L on this same perimeter is a wider strip, not a new rectangle. At 20 inches of mesh width, which is 12 inches down plus 8 inches out, the skirt is 60 × (20 ÷ 12) = 100 square feet. At 22 inches, 60 × (22 ÷ 12) = 110 square feet. 100 and 110 replace the 60 in the total. They do not replace the walls or the roof. 20 ÷ 12 and 22 ÷ 12 are the two ends of Maryland’s outward range added to the foot of depth. The default below stays at 12 inches.</p>
 
-<h2 id="calculator">Calculator</h2>
-<p>The form is the same arithmetic for a rectangle you type. Length, width, and height are in feet or in metres. The apron or bury depth is in inches with feet, and in centimetres with metres. The default depth is 12 inches. In metres the matching round figure is 30 centimetres, which is 12 inches rounded to the nearest centimetre, because 30.48 is nearer 30 than 31. The eXtension page prints 30.5 centimetres, the one-decimal rounding, not 30. Switching units does not convert the numbers you already typed. Twenty feet is not twenty metres. Roll width and roll length are the size printed on the roll you are buying. Example widths are 3 feet, 4 feet, and 1 metre. Those examples are not a catalogue. The table above does not need JavaScript.</p>
-<form id="mesh-calculator" class="calc" action="#example">
-  <div class="field">
-    <label for="mesh-length">Run length <span id="run-unit">feet</span></label>
-    <input id="mesh-length" name="runLength" type="text" inputmode="decimal" value="20" required>
-  </div>
-  <div class="field">
-    <label for="mesh-width">Run width</label>
-    <input id="mesh-width" name="width" type="text" inputmode="decimal" value="10" required>
-  </div>
-  <div class="field">
-    <label for="mesh-height">Run height</label>
-    <input id="mesh-height" name="height" type="text" inputmode="decimal" value="6" required>
-    <p class="hint">Each side greater than 0, up to 500, with at most 3 decimal places. The example above is 20 by 10 by 6 feet.</p>
-  </div>
-  <fieldset>
-    <legend>Unit</legend>
-    <label class="choice">
-      <input type="radio" name="unit" value="ft" checked>
-      <span>Feet <small>The apron depth is then in inches. Square metres shown in the result are square feet × 0.09290304.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="unit" value="m">
-      <span>Metres <small>The apron depth is then in centimetres. Square feet in the result are square metres ÷ 0.09290304.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="mesh-apron">Apron or bury depth <span id="apron-unit">inches</span></label>
-    <input id="mesh-apron" name="apron" type="text" inputmode="decimal" value="12" required>
-    <p class="hint">0 or more, up to 96 inches or 250 centimetres. Default 12 inches. 30 centimetres is 12 inches rounded to the nearest centimetre (12 × 2.54 = 30.48). For Maryland’s L, type 20 or 22 inches, the foot of depth plus the 8 or 10 inches turned outward.</p>
-  </div>
-  <fieldset>
-    <legend>Roof</legend>
-    <label class="choice">
-      <input type="radio" name="roof" value="yes" checked>
-      <span>Covered <small>Roof area is length × width, added to the walls and the skirt.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="roof" value="no">
-      <span>Not covered <small>Roof area is 0. The walls and the skirt are still counted.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="mesh-roll-width">Roll width <span id="roll-unit">feet</span></label>
-    <input id="mesh-roll-width" name="rollWidth" type="text" inputmode="decimal" value="4" required>
-    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The example uses a 4 foot roll. 3 feet and 1 metre are other widths you might type. They are not prices.</p>
-  </div>
-  <div class="field">
-    <label for="mesh-roll-length">Roll length</label>
-    <input id="mesh-roll-length" name="rollLength" type="text" inputmode="decimal" value="50" required>
-    <p class="hint">The length of one roll, in the same unit as the run. The example is 50 feet. The result rounds the number of rolls up.</p>
-  </div>
-  <button type="submit">Show the mesh</button>
-  <div id="mesh-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The form needs JavaScript. The 20 by 10 foot example above does not.</p>
-</noscript>
-<script src="/assets/mesh-calculator.js" defer></script>
 
 <h2 id="faq">Questions that follow</h2>
 <h3 id="faq-roof">Can I use chicken wire for the roof?</h3>

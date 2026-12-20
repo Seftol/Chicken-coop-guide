@@ -41,13 +41,17 @@ Use ordinary HTML after the frontmatter: one `h1`, then `h2` sections. The layou
 
 ### Guides index
 
-`/guides/` lists every published page whose `schema` is `article`. The build replaces `<div id="guide-index"></div>` on that page with each article’s title and description. Order is `published`, then `path`. Adding an article does not require an edit to `content/pages/guides.html`.
+`/guides/` lists every published page whose `schema` is `article`. The build replaces `<div id="guide-index"></div>` on that page with each article’s title and description, grouped as planning the coop, eggs and laying, and flock care. A new article that is not yet in a group is listed under Other guides, in `published` then `path` order. Adding an article does not require an edit to `content/pages/guides.html`. To place it in a group, add its slug to `GUIDE_GROUPS` in `scripts/build.py`.
 
-The home page, about, privacy, affiliate disclosure, and the 404 page are not articles, so they are not listed. The template is not built. A draft is not built, so it is not listed. The guides page itself is `schema: webpage`. Do not hand-write the list, and do not put affiliate links on it.
+The home page, about, privacy, affiliate disclosure, disclaimer, and the 404 page are not articles, so they are not listed. The template is not built. A draft is not built, so it is not listed. The guides page itself is `schema: webpage`. Do not hand-write the list, and do not put affiliate links on it.
 
 ### Home page
 
-`/` lists the same articles. The build replaces `<div id="home-articles"></div>` with each article’s title and description, in the same order as `/guides/` (`published`, then `path`). Adding an article does not require an edit to the list. Do not write a count of pages into the introduction.
+`/` lists the same articles in the same groups. The build replaces `<div id="home-articles"></div>` with those cards. Adding an article does not require an edit to the list. Do not write a count of pages into the introduction. Calculator cards on the home page are hand-written and should point at the tool on the matching guide.
+
+### Guide layout
+
+Each guide starts with a short-answer box under the title, using only facts already on that page. If the page has a calculator or planner, put that tool directly under the short answer. Long guides then get a compact “On this page” list. Keep brief source notes beside the references. Do not repeat the site disclaimer on the guide. That text lives on `/disclaimer/`, which is linked only in small type in the footer.
 
 ### Related guides
 
@@ -146,6 +150,7 @@ Read the warning lines. A warning is not proof the URL is alive. Open it.
 - canonical URLs, Open Graph tags, and JSON-LD (generated from the frontmatter and `site.config.json`)
 - the header and footer (edit `layout/base.html` only when the chrome itself should change)
 - the list on `/guides/` and the article list on `/` (generated from `schema: article` pages)
+- `assets/previews.json` (generated from each page’s title and description)
 - the Related guides box on each article (generated from `related`, or from the newest other articles)
 
 ## 7. Before you finish

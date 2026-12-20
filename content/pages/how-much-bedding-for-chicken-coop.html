@@ -10,11 +10,115 @@ sitemap: true
 related: coop-and-run-size, how-much-ventilation-does-a-chicken-coop-need, do-chickens-need-heat-in-winter, how-many-nesting-boxes-per-chicken
 ---
 <h1>How much bedding does a chicken coop need? Bedding calculator + pine vs straw vs sand vs hemp</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>Bag coverage is stated at 3 inches (7.62 centimetres). Minnesota’s deep-bed option is 4 to 6 inches of straw or shavings. Volume is floor area times depth. Package count is that volume divided by the expanded volume on the bag, rounded up when it does not divide evenly. Sources do not print one depth for every coop.</p>
+</aside>
+<h2 id="calculator">Calculator</h2>
+<p>The form is the same arithmetic for a rectangle you type. Length and width are in feet or in metres. Depth is in inches with feet, and in centimetres with metres. Switching units does not convert the length and width you already typed. Four feet is not four metres. The depth presets do change their numbers, because they are a physical depth: 3 inches is 7.62 centimetres, and 6 inches is 15.24 centimetres. A custom depth is left as you typed it. The two bag presets are expanded cubic feet from the product pages above. A custom volume can be cubic feet or litres. The result uses the same display rounding as the table, and the package count still uses the unrounded cubic feet. The table does not need JavaScript.</p>
+<form id="bedding-calculator" class="calc" action="#sizes">
+  <div class="field">
+    <label for="bedding-length">Floor length <span id="bedding-floor-unit">feet</span></label>
+    <input id="bedding-length" name="floorLength" type="text" inputmode="decimal" value="4" required>
+  </div>
+  <div class="field">
+    <label for="bedding-width">Floor width</label>
+    <input id="bedding-width" name="floorWidth" type="text" inputmode="decimal" value="8" required>
+    <p class="hint">Each side greater than 0, up to 500, with at most 3 decimal places. The worked example further down is 4 by 8 feet. Switching units does not convert these two numbers.</p>
+  </div>
+  <fieldset>
+    <legend>Floor unit</legend>
+    <label class="choice">
+      <input type="radio" name="unit" value="ft" checked>
+      <span>Feet <small>Depth is then in inches. Square metres in the result are square feet × 0.09290304.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="unit" value="m">
+      <span>Metres <small>Depth is then in centimetres. Feet in the result are metres ÷ 0.3048. Litres are still cubic feet × 28.3168.</small></span>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Bedding depth</legend>
+    <label class="choice">
+      <input type="radio" name="depthMode" value="regular" checked>
+      <span>3 inches, regular <small>The coverage depth on the two Tractor Supply pine-shavings pages. In centimetres this preset is 7.62, because 3 × 2.54 = 7.62. It is not a depth Minnesota prints for routine cleanout. That option has no depth.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="depthMode" value="deep">
+      <span>6 inches, deep winter bedding <small>The top of Minnesota’s 4 to 6 inches of straw or shavings. In centimetres this preset is 15.24. The bottom of that range is 4 inches, 10.16 centimetres. Type 4 under Custom if you want that end.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="depthMode" value="custom">
+      <span>Custom depth <small>Greater than 0, up to 24 inches or 60.96 centimetres. 24 × 2.54 = 60.96. That cap is a limit of this form.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="bedding-depth">Depth <span id="bedding-depth-unit">inches</span></label>
+    <input id="bedding-depth" name="depth" type="text" inputmode="decimal" value="3" required>
+    <p class="hint">At most 3 decimal places. Choosing a preset fills this box. Editing the number switches the choice to Custom. Switching feet and metres rewrites a preset. It does not rewrite a custom depth.</p>
+  </div>
+  <fieldset>
+    <legend>Expanded bag volume</legend>
+    <label class="choice">
+      <input type="radio" name="bagPreset" value="flake" checked>
+      <span>Tractor Supply Flake Premium Pine Shavings, 8 cu ft expanded <small>The description says up to 8 cubic feet, and about 32 square feet at 3 inches. The specification table also prints 2.5 cubic feet compressed. This preset uses 8.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bagPreset" value="fine">
+      <span>Tractor Supply Fine Premium Pine Shavings, 5.5 cu ft expanded <small>The description says up to 5.5 cubic feet, and about 22 square feet at 3 inches. The at-a-glance field on that page prints 5 cubic feet. This preset uses 5.5, the expanded-volume line. Compressed volume on that table is also 2.5 cubic feet.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bagPreset" value="custom">
+      <span>Custom expanded volume <small>The expanded figure printed on the bag or bale you are buying. These pages do not print a straw-bale volume. Do not type the compressed volume.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="bedding-bag">Expanded volume</label>
+    <input id="bedding-bag" name="bag" type="text" inputmode="decimal" value="8" required>
+    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The two product presets are cubic feet. Choosing litres switches the choice to Custom.</p>
+  </div>
+  <fieldset>
+    <legend>Bag unit</legend>
+    <label class="choice">
+      <input type="radio" name="bagUnit" value="cuft" checked>
+      <span>Cubic feet <small>The unit on the two pine-shavings pages.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bagUnit" value="L">
+      <span>Litres <small>Converted with ÷ 28.3168 before the package count. The result then shows litres to the nearest litre. 28.3168 litres is one cubic foot on this page.</small></span>
+    </label>
+  </fieldset>
+  <button type="submit">Show bedding volume</button>
+  <div id="bedding-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The floor table further down does not. It is the same formula at 3 inches and at 6 inches for the six floors, using the 8-cubic-foot and 5.5-cubic-foot expanded volumes.</p>
+</noscript>
+<script src="/assets/bedding-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Calculator</a></li><li><a href="#formula">Floor times depth</a></li><li><a href="#sizes">Common floors</a></li><li><a href="#materials">Materials</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<figure class="diagram" id="bedding-diagram">
+  <svg viewBox="0 0 640 200" role="img" aria-labelledby="bed-title bed-desc">
+    <title id="bed-title">Bedding depths on this page</title>
+    <desc id="bed-desc">Bag coverage is stated at 3 inches. Minnesota’s deep-bed option is 4 to 6 inches of straw or shavings. Volume is floor area times depth.</desc>
+    <rect x="50" y="120" width="140" height="28" fill="#e7decd" stroke="#1c4536" stroke-width="2"/>
+    <text x="120" y="100" text-anchor="middle" fill="#1c4536" font-size="14" font-family="Segoe UI, sans-serif">3 in · 7.62 cm</text>
+    <text x="120" y="172" text-anchor="middle" fill="#3a342c" font-size="12" font-family="Segoe UI, sans-serif">Bag coverage depth</text>
+    <rect x="250" y="92" width="140" height="56" fill="#e7decd" stroke="#8a3e1d" stroke-width="2"/>
+    <text x="320" y="78" text-anchor="middle" fill="#8a3e1d" font-size="14" font-family="Segoe UI, sans-serif">4 to 6 in</text>
+    <text x="320" y="172" text-anchor="middle" fill="#3a342c" font-size="12" font-family="Segoe UI, sans-serif">Minnesota deep bed</text>
+    <text x="430" y="110" fill="#1c1915" font-size="13" font-family="Segoe UI, sans-serif">4 × 8 ft floor</text>
+    <text x="430" y="132" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">3 in → 8 cu ft</text>
+    <text x="430" y="152" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">6 in → 16 cu ft</text>
+  </svg>
+  <figcaption>The 3-inch figure is a coverage depth on the pine-shavings pages. The 4 to 6 inch range is Minnesota’s winter deep-bed option. They are not averaged.</figcaption>
+</figure>
+<aside class="next-step">
+  <p><strong>Next step:</strong> Wet litter and ammonia are a ventilation problem as well as a bedding problem. See <a href="/how-much-ventilation-does-a-chicken-coop-need/">how much ventilation a coop needs</a>.</p>
+</aside>
 <p>A coop floor does not have one published bedding depth, and a bag of shavings does not have one published “coop size.” <a href="https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather">University of Minnesota Extension</a>, “Caring for chickens in cold weather” (Colleen Carlson and Hannah Lochner, reviewed in 2026), prints a deep-bed option of 4 to 6 inches of straw or shavings for winter, and a separate option that is routine cleanout with no depth attached. <a href="https://www.tractorsupply.com/tsc/product/tractor-supply-co-flake-premium-pine-shavings-covers-8-cu-ft-5027706">Tractor Supply’s Flake Premium Pine Shavings page</a> prints coverage at 3 inches for a package that expands to up to 8 cubic feet. This page multiplies a floor by a depth, divides by the expanded volume on the package, and lines up what the litter sources actually say about pine shavings, chopped straw, sand, hemp, and the shorter notes on paper, rice hulls, and pine bark. It does not average those sources into a new depth.</p>
-<p>It is general guidance from public pages, not veterinary advice. This site does not keep chickens, and it has not bedded a coop or weighed a bag. A centimetre figure is the inch figure × 2.54. Square metres are square feet × 0.09290304. A foot is 0.3048 metres. Where a result is rounded, the sentence says so.</p>
-<div class="note">
-  <p><strong>Short answer.</strong> These sources do not print one depth for every coop. The pine-shavings packages linked below state their coverage at 3 inches. 3 × 2.54 = 7.62 centimetres, which is 8 centimetres when rounded to the nearest centimetre. Minnesota’s cold-weather page gives a deep-bed option of 4 to 6 inches of straw or shavings. 4 × 2.54 = 10.16 centimetres and 6 × 2.54 = 15.24 centimetres, about 10 to 15 centimetres when each end is rounded to the nearest centimetre. Volume is floor area times depth. The number of packages is that volume divided by the package’s expanded volume, rounded up when it does not divide evenly. Settling can shrink the loose depth. No page cited here prints a percentage to add for that, so this page does not invent one.</p>
-</div>
 
 <h2 id="formula">Floor area times depth</h2>
 <p>The arithmetic is the same in either unit system. Measure the floor, not the run. How much floor the birds are allowed is a different question, on the <a href="/coop-and-run-size/">space guide</a>. Bedding volume does not change that allowance.</p>
@@ -97,87 +201,6 @@ related: coop-and-run-size, how-much-ventilation-does-a-chicken-coop-need, do-ch
 </div>
 <p>The metre lengths are the foot lengths × 0.3048, rounded to two decimal places: 4 feet is 1.22 m, 6 feet is 1.83 m, 8 feet is 2.44 m, and 12 feet is 3.66 m. They are not a tape measurement of a coop.</p>
 
-<h2 id="calculator">Calculator</h2>
-<p>The form is the same arithmetic for a rectangle you type. Length and width are in feet or in metres. Depth is in inches with feet, and in centimetres with metres. Switching units does not convert the length and width you already typed. Four feet is not four metres. The depth presets do change their numbers, because they are a physical depth: 3 inches is 7.62 centimetres, and 6 inches is 15.24 centimetres. A custom depth is left as you typed it. The two bag presets are expanded cubic feet from the product pages above. A custom volume can be cubic feet or litres. The result uses the same display rounding as the table, and the package count still uses the unrounded cubic feet. The table does not need JavaScript.</p>
-<form id="bedding-calculator" class="calc" action="#sizes">
-  <div class="field">
-    <label for="bedding-length">Floor length <span id="bedding-floor-unit">feet</span></label>
-    <input id="bedding-length" name="floorLength" type="text" inputmode="decimal" value="4" required>
-  </div>
-  <div class="field">
-    <label for="bedding-width">Floor width</label>
-    <input id="bedding-width" name="floorWidth" type="text" inputmode="decimal" value="8" required>
-    <p class="hint">Each side greater than 0, up to 500, with at most 3 decimal places. The example above the form is 4 by 8 feet. Switching units does not convert these two numbers.</p>
-  </div>
-  <fieldset>
-    <legend>Floor unit</legend>
-    <label class="choice">
-      <input type="radio" name="unit" value="ft" checked>
-      <span>Feet <small>Depth is then in inches. Square metres in the result are square feet × 0.09290304.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="unit" value="m">
-      <span>Metres <small>Depth is then in centimetres. Feet in the result are metres ÷ 0.3048. Litres are still cubic feet × 28.3168.</small></span>
-    </label>
-  </fieldset>
-  <fieldset>
-    <legend>Bedding depth</legend>
-    <label class="choice">
-      <input type="radio" name="depthMode" value="regular" checked>
-      <span>3 inches, regular <small>The coverage depth on the two Tractor Supply pine-shavings pages. In centimetres this preset is 7.62, because 3 × 2.54 = 7.62. It is not a depth Minnesota prints for routine cleanout. That option has no depth.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="depthMode" value="deep">
-      <span>6 inches, deep winter bedding <small>The top of Minnesota’s 4 to 6 inches of straw or shavings. In centimetres this preset is 15.24. The bottom of that range is 4 inches, 10.16 centimetres. Type 4 under Custom if you want that end.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="depthMode" value="custom">
-      <span>Custom depth <small>Greater than 0, up to 24 inches or 60.96 centimetres. 24 × 2.54 = 60.96. That cap is a limit of this form.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="bedding-depth">Depth <span id="bedding-depth-unit">inches</span></label>
-    <input id="bedding-depth" name="depth" type="text" inputmode="decimal" value="3" required>
-    <p class="hint">At most 3 decimal places. Choosing a preset fills this box. Editing the number switches the choice to Custom. Switching feet and metres rewrites a preset. It does not rewrite a custom depth.</p>
-  </div>
-  <fieldset>
-    <legend>Expanded bag volume</legend>
-    <label class="choice">
-      <input type="radio" name="bagPreset" value="flake" checked>
-      <span>Tractor Supply Flake Premium Pine Shavings, 8 cu ft expanded <small>The description says up to 8 cubic feet, and about 32 square feet at 3 inches. The specification table also prints 2.5 cubic feet compressed. This preset uses 8.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bagPreset" value="fine">
-      <span>Tractor Supply Fine Premium Pine Shavings, 5.5 cu ft expanded <small>The description says up to 5.5 cubic feet, and about 22 square feet at 3 inches. The at-a-glance field on that page prints 5 cubic feet. This preset uses 5.5, the expanded-volume line. Compressed volume on that table is also 2.5 cubic feet.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bagPreset" value="custom">
-      <span>Custom expanded volume <small>The expanded figure printed on the bag or bale you are buying. These pages do not print a straw-bale volume. Do not type the compressed volume.</small></span>
-    </label>
-  </fieldset>
-  <div class="field">
-    <label for="bedding-bag">Expanded volume</label>
-    <input id="bedding-bag" name="bag" type="text" inputmode="decimal" value="8" required>
-    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The two product presets are cubic feet. Choosing litres switches the choice to Custom.</p>
-  </div>
-  <fieldset>
-    <legend>Bag unit</legend>
-    <label class="choice">
-      <input type="radio" name="bagUnit" value="cuft" checked>
-      <span>Cubic feet <small>The unit on the two pine-shavings pages.</small></span>
-    </label>
-    <label class="choice">
-      <input type="radio" name="bagUnit" value="L">
-      <span>Litres <small>Converted with ÷ 28.3168 before the package count. The result then shows litres to the nearest litre. 28.3168 litres is one cubic foot on this page.</small></span>
-    </label>
-  </fieldset>
-  <button type="submit">Show bedding volume</button>
-  <div id="bedding-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The form needs JavaScript. The floor table above does not. It is the same formula at 3 inches and at 6 inches for the six floors, using the 8-cubic-foot and 5.5-cubic-foot expanded volumes.</p>
-</noscript>
-<script src="/assets/bedding-calculator.js" defer></script>
 
 <h2 id="materials">Pine shavings, straw, sand, hemp, and the shorter notes</h2>
 <p><a href="https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Litter%20Material%20for%20Small%20and%20Backyard%20Poultry%20Flocks%20-%20eXtension.pdf">“Litter Material for Small and Backyard Poultry Flocks,”</a> by Dr. Jacquie Jacob, University of Kentucky, is the eXtension article hosted as a PDF by Ohio 4-H. The PDF does not print a date. It says good litter should be nontoxic, free of contaminants such as pesticides and metals, very absorbent, reasonably quick to dry, lower in thermal conductivity, reusable afterward, and available at a relatively low price. The choice, it says, depends on appropriateness, availability, and cost. The rows below are what that article and the other cited pages print. Nothing in the table is a ranking, and nothing is a trial this site ran.</p>
@@ -264,7 +287,6 @@ related: coop-and-run-size, how-much-ventilation-does-a-chicken-coop-need, do-ch
 <h2 id="limits">What this page does not decide</h2>
 <p>It does not treat 3 inches as an extension depth. Three inches is the coverage depth on the two pine-shavings pages. It does not treat 6 inches as the only deep bed. Minnesota prints a range, 4 to 6 inches, and the 6-inch preset is the top of that range. It does not print a spare percentage for settling. It does not turn compressed volume into a bag count.</p>
 <p>It does not call straw, sand, hemp, paper, rice hulls, or bark a winner. It does not apply the Trust’s survey percentages outside that survey, and it does not apply broiler-house moisture targets, or the 1999 sand trials, as if they were a backyard laying-flock specification. It does not say how many hens fit on the floor. That is the <a href="/coop-and-run-size/">space guide</a>. It does not size the vents, the roost, or the nests. Those guides are linked above. It does not claim a percentage of coops, a breed-by-breed bedding, or a result this site measured. Nothing on this page is a test.</p>
-<p>It is not veterinary advice. Ammonia and aspergillosis are named because the cited pages name them. Nothing here is a diagnosis or a drug dose.</p>
 
 <h2 id="references">References</h2>
 <p>Pages were read on 11 December 2026. Dates in the entries are the dates those documents print, except where the note says a date is absent. The University of Minnesota page has returned HTTP 403 to some automated clients; the sentences used here are the sentences on that page.</p>

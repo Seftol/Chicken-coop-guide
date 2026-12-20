@@ -10,11 +10,79 @@ sitemap: true
 related: coop-and-run-size, how-much-roost-space-per-chicken, how-many-nesting-boxes-per-chicken, how-many-chickens-for-eggs
 ---
 <h1>How to introduce new chickens to your flock: 30-day quarantine, step-by-step integration and a date planner</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>The dated plan is 30 days of separation, then a wire barrier for at least 7 days, then supervised mixing. A full-integration note falls 14 days after the barrier goes up. Thirty days is what eXtension, the USDA workbook, UC ANR, and Agriculture Victoria print or recommend as a minimum. Shorter and longer figures are in the table. They are not averaged into the 30. The dates are a plan, not a guarantee.</p>
+</aside>
+<h2 id="planner">Date planner</h2>
+<p>The form adds days to the arrival date. A week is 7 days. The result is this page’s plan. It is not a health certificate, and it is not a promise the flock will be calm on the last date.</p>
+<ul>
+  <li><strong>Quarantine end: arrival + 30 days.</strong> That is the 30-day figure from eXtension, the USDA workbook, UC ANR’s “30 days free of illness,” and Agriculture Victoria’s minimum. Use it only if they have stayed well. Respiratory signs during the quarantine are the workbook’s “do not add them, even if they recover.” Any illness is Agriculture Victoria’s reset to day 1. Birds from more than one source are UC ANR’s 90 days, shown beside the 30, not instead of a sentence that hides the 30.</li>
+  <li><strong>See-but-don’t-touch: the quarantine-end date through 7 days later.</strong> The barrier goes up on the quarantine-end date, which is the first day this plan puts the new birds near the flock. Seven days is Penn State’s “at least a week” and the Trust pecking-order article’s “after a week or so.” The end date is the earliest the plan takes the barrier down. “At least” means it can be later. It is not the 10-metre quarantine. Do not start it on arrival day.</li>
+  <li><strong>First supervised mixing: the same earliest end of that week.</strong> Short sessions, someone watching, the dusk method or a night placement as the pages describe them. It is the start of mixing, not the end.</li>
+  <li><strong>Full-integration note: 14 days after see-but-don’t-touch starts.</strong> That is two weeks, counted from the day the birds are first near the flock. It is this plan’s placement of the Trust’s “two weeks” and “after two weeks or so” after a 30-day quarantine the Trust does not print. Penn State’s “a week or more” is why a flock can still be unsettled at the 7-day mark.</li>
+</ul>
+<p>The other lengths stay visible so a 2-week blog and this plan can be compared on one calendar. From the same arrival, 14 days is the Trust’s “up to two weeks,” 21 days is Maryland’s “at least 3 weeks,” 28 days is Arizona’s 4 weeks and Penn State’s minimum of 4 weeks, and 42 days is Agriculture Victoria’s six weeks to fully evaluate disease status. Ninety days is UC ANR when the birds came from different sources. If you use the 90-day end instead of the 30, see-but-don’t-touch starts on that later day, supervised mixing is 7 days after it, and the full-integration note is 14 days after it.</p>
+<p>Size does not move the dates. The menu flags chicks, pullets, and bantams. The USDA and Arizona size rule is to wait until young birds are about the same size as the adults before the barrier comes down. No week for that size is printed, so the planner will not invent one. An optional age in weeks only adds Arizona’s 6-to-8-week feathering note when the number is inside or below that range. Quarantine still ends on the dated day if they have stayed well. Mixing waits on size.</p>
+<p>Worked arrival, 1 March 2026, so the arithmetic can be checked without the form. Quarantine end and see-but-don’t-touch start: 31 March 2026. Earliest end of the wire week and first supervised mixing: 7 April 2026. Full-integration note: 14 April 2026. The other quarantine dates from 1 March are 15 March (14 days), 22 March (21 days), 29 March (28 days), 12 April (42 days), and 30 May (90 days). On the 90-day path the wire week ends and supervised mixing starts on 6 June 2026, and the full-integration note is 13 June 2026.</p>
+<form id="flock-introduction-planner" class="calc" action="#planner">
+  <div class="field">
+    <label for="arrival-date">Date the new birds arrive</label>
+    <input id="arrival-date" name="arrival" type="date" required>
+    <p class="hint">If they arrive on more than one day, use the last arrival. Agriculture Victoria restarts the quarantine for every bird already in the pen. The February 2020 USDA answer runs the 30 days until the last group has been there 30 days. Years from 1980 to 2100.</p>
+  </div>
+  <div class="field">
+    <label for="bird-age">Age of the new birds on arrival, in weeks (optional)</label>
+    <input id="bird-age" name="age" type="number" inputmode="numeric" min="0" max="104" step="1">
+    <p class="hint">Whole weeks, 0 to 104. Leave blank if you do not know. The number does not move the dates. Under 9 weeks, the result adds Arizona’s feathering note. It is not a size match with the adults.</p>
+  </div>
+  <div class="field">
+    <label for="bird-size">Size compared with the adult hens</label>
+    <select id="bird-size" name="size">
+      <option value="unsure" selected>Not sure</option>
+      <option value="same">Already about the same size as the adults</option>
+      <option value="smaller">Still smaller than the adults (chicks or pullets)</option>
+      <option value="bantam">Bantams going in with standard-size hens</option>
+    </select>
+    <p class="hint">“Not sure,” “smaller,” and “bantams” flag the size rule. The dates still print. Do not start the near-flock phases while young birds are much smaller than the adults.</p>
+  </div>
+  <button type="submit">Show the plan</button>
+  <div id="flock-introduction-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The day counts above do not. Add 30 days to the arrival date for the quarantine end. See-but-don’t-touch starts that day and runs at least 7 days. First supervised mixing is that 7-day date. The full-integration note is 14 days after see-but-don’t-touch starts. For 1 March 2026 those dates are 31 March, 7 April, and 14 April 2026. Other quarantine ends from 1 March 2026 are 15 March (14 days), 22 March (21 days), 29 March (28 days), 12 April (42 days), and 30 May (90 days). On the 90-day path, mixing starts 6 June 2026 and the full-integration note is 13 June 2026. If the new birds are still much smaller than the adults, do not use the mixing dates yet. The plan is not a guarantee. See <a href="#quarantine-lengths">the quarantine lengths</a> and <a href="#when-it-goes-wrong">when it is going wrong</a>.</p>
+</noscript>
+<script src="/assets/flock-introduction-planner.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#planner">Date planner</a></li><li><a href="#quarantine-lengths">Quarantine lengths</a></li><li><a href="#the-30-days">The 30 days</a></li><li><a href="#see-then-mix">See, then mix</a></li><li><a href="#when-it-goes-wrong">When it goes wrong</a></li><li><a href="#references">Sources</a></li></ol></nav>
+
+<figure class="diagram" id="timeline">
+  <svg viewBox="0 0 640 180" role="img" aria-labelledby="timeline-title timeline-desc">
+    <title id="timeline-title">Quarantine and introduction timeline</title>
+    <desc id="timeline-desc">From arrival: 30 days apart, then at least 7 days where the birds can see the flock and not reach it, then supervised mixing. The full-integration note is 14 days after the barrier goes up.</desc>
+    <line x1="36" y1="78" x2="604" y2="78" stroke="#1c4536" stroke-width="4"/>
+    <circle cx="36" cy="78" r="8" fill="#1c4536"/>
+    <circle cx="250" cy="78" r="8" fill="#1c4536"/>
+    <circle cx="400" cy="78" r="8" fill="#8a3e1d"/>
+    <circle cx="560" cy="78" r="8" fill="#8a3e1d"/>
+    <text x="36" y="48" text-anchor="middle" fill="#1c1915" font-size="13" font-family="Segoe UI, sans-serif">Arrival</text>
+    <text x="36" y="112" text-anchor="middle" fill="#4e483f" font-size="12" font-family="Segoe UI, sans-serif">Day 0</text>
+    <text x="250" y="48" text-anchor="middle" fill="#1c1915" font-size="13" font-family="Segoe UI, sans-serif">Quarantine end</text>
+    <text x="250" y="112" text-anchor="middle" fill="#4e483f" font-size="12" font-family="Segoe UI, sans-serif">Day 30</text>
+    <text x="400" y="48" text-anchor="middle" fill="#1c1915" font-size="13" font-family="Segoe UI, sans-serif">Mixing starts</text>
+    <text x="400" y="112" text-anchor="middle" fill="#4e483f" font-size="12" font-family="Segoe UI, sans-serif">Day 37</text>
+    <text x="560" y="48" text-anchor="middle" fill="#1c1915" font-size="13" font-family="Segoe UI, sans-serif">Two-week note</text>
+    <text x="560" y="112" text-anchor="middle" fill="#4e483f" font-size="12" font-family="Segoe UI, sans-serif">Day 44</text>
+    <text x="36" y="150" fill="#3a342c" font-size="13" font-family="Segoe UI, sans-serif">Worked arrival 1 March 2026: 31 March, 7 April, and 14 April. A plan, not a guarantee.</text>
+  </svg>
+  <figcaption>The planner’s 30-day path. See-but-don’t-touch starts on the quarantine-end date. First supervised mixing is 7 days later. The full-integration note is 14 days after the barrier goes up.</figcaption>
+</figure>
+<aside class="next-step">
+  <p><strong>Next step:</strong> When the birds move across, the flock is larger. Recheck <a href="/coop-and-run-size/">coop and run size</a> for the new headcount.</p>
+</aside>
 <p>Adding birds is two jobs in a row. First keep them far enough away that they cannot pass on something they are still incubating. Then let the flock sort a new pecking order without one bird being cornered. Pages from extension services, USDA, and Agriculture Victoria do not print one timetable. This page lines the lengths up, then dates one plan from the day the new birds arrive: 30 days apart, then at least a week where they can see the flock and not reach it, then supervised mixing, with a two-week mark after they are first put near the other birds. The dates are a plan, not a guarantee, and not a veterinary release.</p>
-<p>This site does not keep chickens. It has not introduced a bird to a flock. The notes below are from the public pages in the sources. They are not veterinary advice. If the reason for adding hens is the egg basket, the count is on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>. Bringing them home is the rest of this page.</p>
-<div class="note">
-  <p><strong>Short answer.</strong> The dated plan is 30 days of separation, then a wire barrier for at least 7 days, then supervised mixing. A full-integration note falls 14 days after the barrier goes up. Thirty days is what <a href="https://campus.extension.org/mod/book/view.php?id=49304&chapterid=17115&lang=en_us">eXtension</a> prints for new birds, what the <a href="https://www.aphis.usda.gov/sites/default/files/biosecurity-workbook.pdf">USDA Defend the Flock biosecurity workbook</a> prints, what <a href="https://www.ucanr.edu/sites/default/files/2019-03/301024.pdf">University of California Agriculture and Natural Resources</a> prints as 30 days free of illness, and the minimum <a href="https://agriculture.vic.gov.au/biosecurity/animal-diseases/poultry-diseases/quarantine-advice-when-introducing-new-birds">Agriculture Victoria</a> recommends. Shorter and longer figures are in the table. They are not averaged into the 30.</p>
-</div>
+<p>If the reason for adding hens is the egg basket, the count is on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>. Bringing them home is the rest of this page.</p>
 
 <h2 id="quarantine-lengths">The quarantine lengths the pages print</h2>
 <p>Each row is one published statement. The day counts in the last column are arithmetic on that statement, shown so the dates can be compared. A week is 7 days. The planner does not pick a midpoint.</p>
@@ -112,45 +180,6 @@ related: coop-and-run-size, how-much-roost-space-per-chicken, how-many-nesting-b
 <p>When the birds do move across, the flock is larger and the stations need to be harder to monopolise. Floor and run for the new total are on <a href="/coop-and-run-size/">coop and run size</a>. Perch length is on <a href="/how-much-roost-space-per-chicken/">how much roost space per chicken</a>. Nest count is on <a href="/how-many-nesting-boxes-per-chicken/">how many nesting boxes per chicken</a>. Arizona’s “extra” roost space and the Trust’s nest access are reasons to check those pages for the new headcount, not a second formula printed here. How much each bird eats does not change because a feeder was added. Amounts are on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>. The extra feeder is a second place to eat, so one hen cannot guard the only one.</p>
 <p>The Trust’s merging page says to give as much safe range as you can, and not to add birds if a small coop and run have no room for other housing. Separate housing is a space requirement of the quarantine, not an optional extra for people with a spare lawn.</p>
 
-<h2 id="planner">Date planner</h2>
-<p>The form adds days to the arrival date. A week is 7 days. The result is this page’s plan. It is not a health certificate, and it is not a promise the flock will be calm on the last date.</p>
-<ul>
-  <li><strong>Quarantine end: arrival + 30 days.</strong> That is the 30-day figure from eXtension, the USDA workbook, UC ANR’s “30 days free of illness,” and Agriculture Victoria’s minimum. Use it only if they have stayed well. Respiratory signs during the quarantine are the workbook’s “do not add them, even if they recover.” Any illness is Agriculture Victoria’s reset to day 1. Birds from more than one source are UC ANR’s 90 days, shown beside the 30, not instead of a sentence that hides the 30.</li>
-  <li><strong>See-but-don’t-touch: the quarantine-end date through 7 days later.</strong> The barrier goes up on the quarantine-end date, which is the first day this plan puts the new birds near the flock. Seven days is Penn State’s “at least a week” and the Trust pecking-order article’s “after a week or so.” The end date is the earliest the plan takes the barrier down. “At least” means it can be later. It is not the 10-metre quarantine. Do not start it on arrival day.</li>
-  <li><strong>First supervised mixing: the same earliest end of that week.</strong> Short sessions, someone watching, the dusk method or a night placement as the pages describe them. It is the start of mixing, not the end.</li>
-  <li><strong>Full-integration note: 14 days after see-but-don’t-touch starts.</strong> That is two weeks, counted from the day the birds are first near the flock. It is this plan’s placement of the Trust’s “two weeks” and “after two weeks or so” after a 30-day quarantine the Trust does not print. Penn State’s “a week or more” is why a flock can still be unsettled at the 7-day mark.</li>
-</ul>
-<p>The other lengths stay visible so a 2-week blog and this plan can be compared on one calendar. From the same arrival, 14 days is the Trust’s “up to two weeks,” 21 days is Maryland’s “at least 3 weeks,” 28 days is Arizona’s 4 weeks and Penn State’s minimum of 4 weeks, and 42 days is Agriculture Victoria’s six weeks to fully evaluate disease status. Ninety days is UC ANR when the birds came from different sources. If you use the 90-day end instead of the 30, see-but-don’t-touch starts on that later day, supervised mixing is 7 days after it, and the full-integration note is 14 days after it.</p>
-<p>Size does not move the dates. The menu flags chicks, pullets, and bantams. The USDA and Arizona size rule is to wait until young birds are about the same size as the adults before the barrier comes down. No week for that size is printed, so the planner will not invent one. An optional age in weeks only adds Arizona’s 6-to-8-week feathering note when the number is inside or below that range. Quarantine still ends on the dated day if they have stayed well. Mixing waits on size.</p>
-<p>Worked arrival, 1 March 2026, so the arithmetic can be checked without the form. Quarantine end and see-but-don’t-touch start: 31 March 2026. Earliest end of the wire week and first supervised mixing: 7 April 2026. Full-integration note: 14 April 2026. The other quarantine dates from 1 March are 15 March (14 days), 22 March (21 days), 29 March (28 days), 12 April (42 days), and 30 May (90 days). On the 90-day path the wire week ends and supervised mixing starts on 6 June 2026, and the full-integration note is 13 June 2026.</p>
-<form id="flock-introduction-planner" class="calc" action="#planner">
-  <div class="field">
-    <label for="arrival-date">Date the new birds arrive</label>
-    <input id="arrival-date" name="arrival" type="date" required>
-    <p class="hint">If they arrive on more than one day, use the last arrival. Agriculture Victoria restarts the quarantine for every bird already in the pen. The February 2020 USDA answer runs the 30 days until the last group has been there 30 days. Years from 1980 to 2100.</p>
-  </div>
-  <div class="field">
-    <label for="bird-age">Age of the new birds on arrival, in weeks (optional)</label>
-    <input id="bird-age" name="age" type="number" inputmode="numeric" min="0" max="104" step="1">
-    <p class="hint">Whole weeks, 0 to 104. Leave blank if you do not know. The number does not move the dates. Under 9 weeks, the result adds Arizona’s feathering note. It is not a size match with the adults.</p>
-  </div>
-  <div class="field">
-    <label for="bird-size">Size compared with the adult hens</label>
-    <select id="bird-size" name="size">
-      <option value="unsure" selected>Not sure</option>
-      <option value="same">Already about the same size as the adults</option>
-      <option value="smaller">Still smaller than the adults (chicks or pullets)</option>
-      <option value="bantam">Bantams going in with standard-size hens</option>
-    </select>
-    <p class="hint">“Not sure,” “smaller,” and “bantams” flag the size rule. The dates still print. Do not start the near-flock phases while young birds are much smaller than the adults.</p>
-  </div>
-  <button type="submit">Show the plan</button>
-  <div id="flock-introduction-results" aria-live="polite"></div>
-</form>
-<noscript>
-  <p>The form needs JavaScript. The day counts above do not. Add 30 days to the arrival date for the quarantine end. See-but-don’t-touch starts that day and runs at least 7 days. First supervised mixing is that 7-day date. The full-integration note is 14 days after see-but-don’t-touch starts. For 1 March 2026 those dates are 31 March, 7 April, and 14 April 2026. Other quarantine ends from 1 March 2026 are 15 March (14 days), 22 March (21 days), 29 March (28 days), 12 April (42 days), and 30 May (90 days). On the 90-day path, mixing starts 6 June 2026 and the full-integration note is 13 June 2026. If the new birds are still much smaller than the adults, do not use the mixing dates yet. The plan is not a guarantee. See <a href="#quarantine-lengths">the quarantine lengths</a> and <a href="#when-it-goes-wrong">when it is going wrong</a>.</p>
-</noscript>
-<script src="/assets/flock-introduction-planner.js" defer></script>
 
 <h2 id="references">Sources</h2>
 <p>Pages and PDFs were read on 16 December 2026. Dates in the entries are the dates those documents print, except where the note says a date is absent.</p>
