@@ -1527,6 +1527,139 @@ process.stdout.write(JSON.stringify({
         self.assertIn("about the same size as the adults", payload["adultHtml"])
         self.assertNotIn("6 to 8 weeks", payload["adultHtml"])
 
+    def test_egg_storage_page_and_planner(self):
+        import json
+        import os
+
+        page = self.read("how-long-do-fresh-chicken-eggs-last/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="egg-storage-planner"', page)
+        self.assertIn('id="storage-times"', page)
+        self.assertIn('id="washed-unwashed"', page)
+        self.assertIn('id="counter"', page)
+        self.assertIn('id="float-test"', page)
+        self.assertIn('id="collection-cooking"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/egg-storage-planner.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertIn("not a food-safety guarantee", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("3 to 5 weeks", page)
+        self.assertIn("3 weeks", page)
+        self.assertIn("2 hours", page)
+        self.assertIn("float", page.lower())
+        for url in (
+            "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/eggs/shell-eggs-farm-table",
+            "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety",
+            "https://extension.umn.edu/small-farms/safety-tips-handling-farm-fresh-eggs",
+            "https://extension.umn.edu/preserve-your-own-food/eggs",
+            "https://extension.umd.edu/sites/extension.umd.edu/files/2022-06/egg%20grading%20basics.D.%20Baldwin.2018pdf.pdf",
+            "https://site.extension.uga.edu/poultrytips/2017/02/handling-eggs-after-they-are-laid/",
+            "https://www.egginfo.co.uk/egg-safety/storage-and-handling",
+            "https://www.egginfo.co.uk/egg-facts-and-figures/faqs",
+            "https://www.efsa.europa.eu/en/press/news/140731",
+        ):
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/how-many-chickens-for-eggs/",
+            "/when-do-chickens-start-laying-eggs/",
+            "/why-chickens-stop-laying/",
+            "/how-many-nesting-boxes-per-chicken/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-long-do-fresh-chicken-eggs-last/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-long-do-fresh-chicken-eggs-last/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-21</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How long do fresh chicken eggs last? Fridge vs counter, washed vs unwashed, and a storage-date planner",
+            guide,
+        )
+        self.assertIn("Sourced shelf-life timelines for backyard chicken eggs", guide)
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(listing.index("Eggs and laying"), listing.index("How long do fresh chicken eggs last?"))
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-long-do-fresh-chicken-eggs-last/"', home)
+        self.assertIn(f'href="{base}/how-long-do-fresh-chicken-eggs-last/#planner"', home)
+        eggs = self.read("how-many-chickens-for-eggs/index.html")
+        self.assertIn(f'href="{base}/how-long-do-fresh-chicken-eggs-last/"', eggs)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.EGG_STORAGE_JS);
+const marchFridge = calc.plan("2026-03-01", "refrigerated");
+const marchCooked = calc.plan("2026-03-01", "hard-cooked");
+const marchFrozen = calc.plan("2026-03-01", "frozen");
+const leap = calc.plan("2024-02-01", "refrigerated");
+const bad = calc.plan("2026-02-31", "refrigerated");
+const badForm = calc.plan("2026-03-01", "counter");
+const fridgeHtml = calc.render(marchFridge);
+const cookedHtml = calc.render(marchCooked);
+const frozenHtml = calc.render(marchFrozen);
+process.stdout.write(JSON.stringify({
+  marchFridge: marchFridge.dates,
+  marchCooked: marchCooked.dates,
+  marchFrozen: marchFrozen.dates,
+  leap: leap.dates,
+  bad: bad.error ? "invalid" : "accepted",
+  badForm: badForm.error ? "invalid" : "accepted",
+  fridgeHtml: fridgeHtml,
+  cookedHtml: cookedHtml,
+  frozenHtml: frozenHtml,
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "EGG_STORAGE_JS": str(ROOT / "assets" / "egg-storage-planner.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["marchFridge"],
+            {
+                "gradeAa": "2026-03-16",
+                "threeWeeks": "2026-03-22",
+                "twentyEightDays": "2026-03-29",
+                "fiveWeeks": "2026-04-05",
+            },
+        )
+        self.assertEqual(payload["marchCooked"], {"hardCooked": "2026-03-08"})
+        self.assertEqual(
+            payload["marchFrozen"],
+            {"frozenSixMonths": "2026-08-28", "frozenTwelveMonths": "2027-03-01"},
+        )
+        self.assertEqual(
+            payload["leap"],
+            {
+                "gradeAa": "2024-02-16",
+                "threeWeeks": "2024-02-22",
+                "twentyEightDays": "2024-02-29",
+                "fiveWeeks": "2024-03-07",
+            },
+        )
+        self.assertEqual(payload["bad"], "invalid")
+        self.assertEqual(payload["badForm"], "invalid")
+        self.assertIn("Reference plan, not a food-safety guarantee.", payload["fridgeHtml"])
+        self.assertIn("16 March 2026", payload["fridgeHtml"])
+        self.assertIn("22 March 2026", payload["fridgeHtml"])
+        self.assertIn("29 March 2026", payload["fridgeHtml"])
+        self.assertIn("5 April 2026", payload["fridgeHtml"])
+        self.assertIn("8 March 2026", payload["cookedHtml"])
+        self.assertIn("28 August 2026", payload["frozenHtml"])
+        self.assertIn("1 March 2027", payload["frozenHtml"])
+        self.assertIn("not a food-safety guarantee", payload["frozenHtml"])
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
