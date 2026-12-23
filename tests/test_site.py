@@ -1660,6 +1660,143 @@ process.stdout.write(JSON.stringify({
         self.assertIn("1 March 2027", payload["frozenHtml"])
         self.assertIn("not a food-safety guarantee", payload["frozenHtml"])
 
+    def test_water_page_and_calculator(self):
+        import os
+
+        page = self.read("how-much-water-do-chickens-drink/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="calculator"', page)
+        self.assertIn('id="water-calculator"', page)
+        self.assertIn('id="flock-table"', page)
+        self.assertIn('id="intake"', page)
+        self.assertIn('id="heat"', page)
+        self.assertIn('id="winter"', page)
+        self.assertIn('id="drinkers"', page)
+        self.assertIn('id="quality"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/water-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("5.55", page)
+        self.assertIn("10.57", page)
+        self.assertIn("7.104", page)
+        self.assertIn("13.5296", page)
+        self.assertIn("3.785411784", page)
+        self.assertIn("0.210090354012", page)
+        self.assertIn("never fewer than 2", page)
+        self.assertIn("Schedule 3A", page)
+        for url in WATER_INTAKE_URLS:
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/how-much-do-chickens-eat/",
+            "/how-to-keep-chicken-water-from-freezing/",
+            "/why-chickens-stop-laying/",
+            "/why-chickens-stop-laying/#water",
+            "/coop-and-run-size/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-much-water-do-chickens-drink/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-much-water-do-chickens-drink/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-23</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How much water do chickens drink? Daily intake, heat multiplier and waterer calculator",
+            guide,
+        )
+        self.assertIn("waterer-sizing calculator with cited sources", guide)
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(listing.index("Flock care"), listing.index("How much water do chickens drink?"))
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-much-water-do-chickens-drink/"', home)
+        self.assertIn(f'href="{base}/how-much-water-do-chickens-drink/#calculator"', home)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.WATER_JS);
+const cases = [
+  [6, "hens", "mature", "mild", "1", "gal"],
+  [6, "hens", "mature", "hot", "1", "gal"],
+  [6, "hens", "mature", "extreme", "1", "gal"],
+  [1, "hens", "mature", "mild", "1", "gal"],
+  [20, "hens", "mature", "hot", "1", "gal"],
+  [6, "pullets", "growing", "mild", "1", "gal"],
+  [6, "pullets", "mature", "mild", "1", "gal"],
+  [6, "pullets", "growing", "hot", "1", "gal"],
+  [6, "broilers", "mature", "mild", "1", "gal"],
+  [6, "broilers", "mature", "hot", "4", "L"],
+  [12, "hens", "mature", "mild", "2", "L"],
+  [21, "hens", "mature", "mild", "1", "gal"],
+];
+const snaps = cases.map(([birds, type, stage, weather, capacity, unit]) => {
+  const model = calc.plan(birds, type, stage, weather, capacity, unit);
+  return { birds, type, stage, weather, capacity, unit, snap: calc.snapshot(model) };
+});
+const rendered = {
+  mild: calc.render(calc.plan(6, "hens", "mature", "mild", "1", "gal")),
+  extreme: calc.render(calc.plan(6, "hens", "mature", "extreme", "1", "gal")),
+  pulletHot: calc.render(calc.plan(6, "pullets", "growing", "hot", "1", "gal")),
+  litres: calc.render(calc.plan(6, "hens", "mature", "mild", "1", "L")),
+};
+process.stdout.write(JSON.stringify({
+  snaps,
+  rendered,
+  bad: [
+    calc.plan(0, "hens", "mature", "mild", "1", "gal").error ? "birds" : "accepted-birds",
+    calc.plan(41, "hens", "mature", "mild", "1", "gal").error ? "birds-high" : "accepted-high",
+    calc.plan(6, "hens", "mature", "mild", "0", "gal").error ? "zero" : "accepted-zero",
+    calc.plan(6, "hens", "mature", "mild", "1.2345", "gal").error ? "places" : "accepted-places",
+    calc.plan(6, "nope", "mature", "mild", "1", "gal").error ? "type" : "accepted-type",
+    calc.plan(6, "hens", "mature", "cold", "1", "gal").error ? "weather" : "accepted-weather",
+    calc.plan(6, "hens", "mature", "mild", "1", "qt").error ? "unit" : "accepted-unit",
+    calc.plan(6, "pullets", "old", "mild", "1", "gal").error ? "stage" : "accepted-stage",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "WATER_JS": str(ROOT / "assets" / "water-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["bad"],
+            ["birds", "birds-high", "zero", "places", "type", "weather", "unit", "stage"],
+        )
+        self.assertIn("0.333", payload["rendered"]["mild"])
+        self.assertIn("1 US gallon", payload["rendered"]["mild"])
+        self.assertIn("3.003", payload["rendered"]["mild"])
+        self.assertIn("never fewer than 2", payload["rendered"]["mild"])
+        self.assertIn("upper bound", payload["rendered"]["extreme"])
+        self.assertIn("under 1 day", payload["rendered"]["extreme"])
+        self.assertIn("5.28", payload["rendered"]["pulletHot"])
+        self.assertIn("3.785411784", payload["rendered"]["litres"])
+        self.assertIn("1 litre", payload["rendered"]["litres"])
+        for item in payload["snaps"]:
+            expected = water_snapshot(
+                item["birds"],
+                item["type"],
+                item["stage"],
+                item["weather"],
+                item["capacity"],
+                item["unit"],
+            )
+            self.assertEqual(
+                item["snap"],
+                expected,
+                (item["birds"], item["type"], item["stage"], item["weather"], item["capacity"], item["unit"]),
+            )
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
@@ -1840,6 +1977,18 @@ FEED_URLS = (
 )
 
 
+WATER_INTAKE_URLS = (
+    "https://afs.mgcafe.uky.edu/poultry/chapter-12-introduction",
+    "https://extension.umn.edu/poultry-care-and-management/preventing-heat-stress-poultry",
+    "https://extension.umd.edu/sites/extension.umd.edu/files/2022-04/Water%20Quality%20&%20Quantity%20Influence%20Flock%20Performance.pdf",
+    "https://www.legislation.gov.uk/uksi/2002/1646/schedules/made",
+    "https://www.rspca.org.uk/documents/d/rspca/rspca-standards-justification-for-laying-hens",
+    "https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Water%20Requirements%20of%20Poultry%20-%20eXtension_1.pdf",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133",
+)
+
+
 MESH_URLS = (
     "https://poultry.extension.org/articles/poultry-management/predator-management-for-small-and-backyard-poultry-flocks/",
     "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/ID245.pdf",
@@ -1912,6 +2061,76 @@ def mesh_snapshot(
         "totalOtherText": vent_format_amount(total_other),
         "linearText": vent_format_amount(linear),
         "linearOtherText": vent_format_amount(linear_other),
+    }
+
+
+def water_snapshot(
+    birds: int,
+    bird_type: str,
+    stage: str,
+    weather: str,
+    capacity_raw: str,
+    unit: str,
+) -> dict:
+    """Match assets/water-calculator.js plan/snapshot for a valid input."""
+    from fractions import Fraction
+
+    if bird_type == "hens":
+        mild = Fraction(555, 100)
+        hot = Fraction(1057, 100)
+        used_stage = "mature"
+    elif bird_type == "pullets":
+        mild = Fraction(264, 100) if stage == "growing" else Fraction(343, 100)
+        hot = Fraction(528, 100)
+        used_stage = stage
+    elif bird_type == "broilers":
+        mild = Fraction(660, 100)
+        hot = Fraction(1321, 100)
+        used_stage = "mature"
+    else:
+        raise AssertionError(bird_type)
+    if weather == "mild":
+        rate = mild
+    elif weather == "hot":
+        rate = hot
+    elif weather == "extreme":
+        rate = mild * 4
+    else:
+        raise AssertionError(weather)
+    flock_gal = rate * birds / 100
+    flock_floz = flock_gal * 128
+    flock_l = flock_gal * Fraction(3785411784, 1000000000)
+    capacity = Fraction(capacity_raw)
+    if unit == "gal":
+        cap_gal = capacity
+    elif unit == "L":
+        cap_gal = capacity / Fraction(3785411784, 1000000000)
+    else:
+        raise AssertionError(unit)
+    days = cap_gal / flock_gal
+    nipples = max(2, (birds + 9) // 10)
+    linear_cm = Fraction(birds) * Fraction(25, 10)
+    circular_cm = Fraction(birds)
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "type": bird_type,
+        "stage": used_stage,
+        "weather": weather,
+        "birds": str(birds),
+        "unit": unit,
+        "rate": pair(rate),
+        "flockGal": pair(flock_gal),
+        "flockFloz": pair(flock_floz),
+        "flockL": pair(flock_l),
+        "days": pair(days),
+        "daysText": vent_format_amount(days),
+        "nipples": str(nipples),
+        "linearCm": pair(linear_cm),
+        "circularCm": pair(circular_cm),
+        "underOneDay": days < 1,
     }
 
 

@@ -1,0 +1,268 @@
+---
+title: How much water do chickens drink? Daily intake, heat multiplier and waterer calculator
+description: How much water chickens drink per day in mild and hot weather, drinker space minimums, and a waterer-sizing calculator with cited sources.
+path: /how-much-water-do-chickens-drink/
+updated: 2026-12-23
+published: 2026-12-23
+schema: article
+nav: false
+affiliate: false
+sitemap: true
+related: how-much-do-chickens-eat, how-to-keep-chicken-water-from-freezing, why-chickens-stop-laying, coop-and-run-size
+---
+<h1>How much water do chickens drink? Daily intake, heat multiplier and waterer calculator</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>Kentucky’s Table 12.1 prints 5.55 US gallons per 100 laying hens per day at 68°F (20°C). That is 0.0555 gallons, 7.104 fluid ounces, and 0.210 litres per hen when 0.0555 × 3.785411784 is rounded to three decimal places. At 89.6°F (32°C) the same table prints 10.57 gallons per 100 hens: 0.1057 gallons, 13.5296 fluid ounces, and 0.400 litres per hen after the same rounding. England’s non-cage schedule prints 2.5 cm of continuous trough per hen, 1 cm of circular trough, and at least one nipple or cup per 10 hens. The RSPCA laying-hen standards print the same space and never fewer than 2 drinkers.</p>
+</aside>
+<h2 id="calculator">Calculator</h2>
+<p>The form applies Kentucky’s Table 12.1 rates to 1 to 40 birds, then divides a waterer you type in US gallons or litres by that daily flock intake. Laying hens use 5.55 gallons per 100 at 68°F and 10.57 at 89.6°F. Layer pullets use 2.64 growing or 3.43 mature at 68°F, and 5.28 in the hot column, which Kentucky prints for mature birds. Broiler chickens use the mature rows, 6.60 and 13.21. Extreme heat multiplies the mild baseline by 4. Kentucky says extreme heat may easily quadruple the requirement. Minnesota says heat-stress intake rises by 2 to 4 times. The 4 times choice is that upper bound. It is not the 89.6°F column. Drinker counts use England’s Schedule 3A and the RSPCA minima, including never fewer than 2 nipples or cups. The flock table further down does not need JavaScript. It is the laying-hen mild and hot rates for 1, 4, 6, 10, 12, and 20 hens.</p>
+<form id="water-calculator" class="calc" action="#flock-table">
+  <div class="field">
+    <label for="water-birds">Number of birds</label>
+    <input id="water-birds" name="birds" type="number" inputmode="numeric" min="1" max="40" value="6" required>
+    <p class="hint">Whole numbers from 1 to 40. The flock table further down includes 1, 4, 6, 10, 12, and 20 laying hens.</p>
+  </div>
+  <fieldset>
+    <legend>Bird type</legend>
+    <label class="choice">
+      <input type="radio" name="bird" value="hens" checked>
+      <span>Laying hens <small>Kentucky Table 12.1: 5.55 gallons per 100 birds per day at 68°F (20°C), and 10.57 at 89.6°F (32°C).</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="pullets">
+      <span>Layer pullets <small>Mild weather uses the growing or mature column below. Hot weather uses 5.28 gallons per 100, the mature hot figure.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="bird" value="broilers">
+      <span>Broiler chickens <small>Mature rows: 6.60 gallons per 100 at 68°F and 13.21 at 89.6°F. Growing broilers at 68°F are 4.23 in the table, not this choice.</small></span>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Layer pullet stage</legend>
+    <label class="choice">
+      <input type="radio" name="stage" value="growing">
+      <span>Growing <small>2.64 gallons per 100 at 68°F. Used for mild weather and for the 4 times extreme-heat baseline. Ignored for laying hens and broilers.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="stage" value="mature" checked>
+      <span>Mature <small>3.43 gallons per 100 at 68°F. The default if you leave this field as it is. Hot weather still uses 5.28.</small></span>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Weather condition</legend>
+    <label class="choice">
+      <input type="radio" name="weather" value="mild" checked>
+      <span>Mild, 68°F (20°C) <small>Kentucky Table 12.1 baseline. 68°F is 20°C exactly, because (68 − 32) × 5/9 = 20.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="weather" value="hot">
+      <span>Hot, 89.6°F (32°C) <small>Kentucky’s hot column. 89.6°F is 32°C exactly, because (89.6 − 32) × 5/9 = 32.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="weather" value="extreme">
+      <span>Extreme heat stress, 4 times mild <small>Upper-bound planning figure from Kentucky’s “may easily quadruple” and Minnesota’s 2 to 4 times. Not a measured backyard result.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="water-capacity">Waterer capacity</label>
+    <input id="water-capacity" name="capacity" type="text" inputmode="decimal" value="1" required>
+    <p class="hint">Greater than 0, up to 500, with at most 3 decimal places. The default is 1 US gallon.</p>
+  </div>
+  <fieldset>
+    <legend>Capacity unit</legend>
+    <label class="choice">
+      <input type="radio" name="unit" value="gal" checked>
+      <span>US gallons <small>1 US gallon = 128 fluid ounces = 3.785411784 litres.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="unit" value="L">
+      <span>Litres <small>Converted with ÷ 3.785411784 before the days are calculated. 1 litre is not 1 US gallon.</small></span>
+    </label>
+  </fieldset>
+  <button type="submit">Show daily water and drinker space</button>
+  <div id="water-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The flock table further down does not. It is Kentucky’s laying-hen rates, 5.55 gallons per 100 at 68°F and 10.57 at 89.6°F, for 1, 4, 6, 10, 12, and 20 hens. Drinker space on that table is 2.5 cm of linear trough per hen and 1 cm of circular rim per hen, with at least 2 nipples or cups.</p>
+</noscript>
+<script src="/assets/water-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Calculator</a></li><li><a href="#flock-table">Flock table</a></li><li><a href="#intake">Daily intake</a></li><li><a href="#heat">Heat stress</a></li><li><a href="#winter">Winter water</a></li><li><a href="#drinkers">Drinker count and space</a></li><li><a href="#quality">Water quality and cleaning</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<aside class="next-step">
+  <p><strong>Next step:</strong> Feed and water travel together. Daily feed weights are on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>. If a hen stops laying, start with the <a href="/why-chickens-stop-laying/#water">water item</a> on the laying checklist.</p>
+</aside>
+<p>A laying hen does not have one official daily drink. <a href="https://afs.mgcafe.uky.edu/poultry/chapter-12-introduction">University of Kentucky Animal &amp; Food Sciences, Chapter 12: Introduction</a> prints Table 12.1 in gallons per 100 birds per day, at 68°F (20°C) and at 89.6°F (32°C). The same chapter says that under normal conditions chickens consume, by weight, approximately twice as much water as food, and that during extreme heat stress the requirement may easily quadruple. <a href="https://extension.umn.edu/poultry-care-and-management/preventing-heat-stress-poultry">University of Minnesota Extension, “Preventing heat stress in poultry”</a> says that during heat stress birds increase water intake by 2 to 4 times the normal amount. This page shows those figures, the drinker-space minima from England and the RSPCA, and how long a waterer lasts if you apply the table. It does not average the sources into a new number. How much a hen eats is on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>. Floor and run space is on the <a href="/coop-and-run-size/">space guide</a>.</p>
+
+<h2 id="flock-table">Laying hens, mild weather and hot weather</h2>
+<p>The table is Kentucky’s laying-hen rows applied to a flock. Daily gallons equal hens × the Table 12.1 figure ÷ 100. Fluid ounces equal gallons × 128. Litres equal gallons × 3.785411784. Litre figures in the table are rounded half-up to three decimal places. The unrounded products are in the paragraph under the table. Drinker space is England’s Schedule 3A: 2.5 cm of continuous trough per hen and 1 cm of circular trough per hen. Nipples or cups are 1 per 10 hens, and never fewer than 2, which is the RSPCA floor on the same 1-per-10 rate. Inches are centimetres ÷ 2.54, rounded half-up to two decimal places.</p>
+<p>Daily laying-hen intake from Kentucky Table 12.1, and drinker space from SI 2002/1646 Schedule 3A and the RSPCA. Mild is 5.55 gallons per 100 hens at 68°F. Hot is 10.57 gallons per 100 hens at 89.6°F. Litre and inch figures are rounded as the paragraph above describes.</p>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Hens</th>
+        <th scope="col">Mild, US gal</th>
+        <th scope="col">Mild, fl oz</th>
+        <th scope="col">Mild, litres</th>
+        <th scope="col">Hot, US gal</th>
+        <th scope="col">Hot, fl oz</th>
+        <th scope="col">Hot, litres</th>
+        <th scope="col">Nipples or cups</th>
+        <th scope="col">Linear trough</th>
+        <th scope="col">Circular rim</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1</th>
+        <td>0.0555</td>
+        <td>7.104</td>
+        <td>0.210</td>
+        <td>0.1057</td>
+        <td>13.5296</td>
+        <td>0.400</td>
+        <td>2</td>
+        <td>2.5 cm (0.98 in)</td>
+        <td>1 cm (0.39 in)</td>
+      </tr>
+      <tr>
+        <th scope="row">4</th>
+        <td>0.222</td>
+        <td>28.416</td>
+        <td>0.840</td>
+        <td>0.4228</td>
+        <td>54.1184</td>
+        <td>1.600</td>
+        <td>2</td>
+        <td>10 cm (3.94 in)</td>
+        <td>4 cm (1.57 in)</td>
+      </tr>
+      <tr>
+        <th scope="row">6</th>
+        <td>0.333</td>
+        <td>42.624</td>
+        <td>1.261</td>
+        <td>0.6342</td>
+        <td>81.1776</td>
+        <td>2.401</td>
+        <td>2</td>
+        <td>15 cm (5.91 in)</td>
+        <td>6 cm (2.36 in)</td>
+      </tr>
+      <tr>
+        <th scope="row">10</th>
+        <td>0.555</td>
+        <td>71.04</td>
+        <td>2.101</td>
+        <td>1.057</td>
+        <td>135.296</td>
+        <td>4.001</td>
+        <td>2</td>
+        <td>25 cm (9.84 in)</td>
+        <td>10 cm (3.94 in)</td>
+      </tr>
+      <tr>
+        <th scope="row">12</th>
+        <td>0.666</td>
+        <td>85.248</td>
+        <td>2.521</td>
+        <td>1.2684</td>
+        <td>162.3552</td>
+        <td>4.801</td>
+        <td>2</td>
+        <td>30 cm (11.81 in)</td>
+        <td>12 cm (4.72 in)</td>
+      </tr>
+      <tr>
+        <th scope="row">20</th>
+        <td>1.11</td>
+        <td>142.08</td>
+        <td>4.202</td>
+        <td>2.114</td>
+        <td>270.592</td>
+        <td>8.002</td>
+        <td>2</td>
+        <td>50 cm (19.69 in)</td>
+        <td>20 cm (7.87 in)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>Unrounded litres, gallons × 3.785411784: 1 hen mild 0.210090354012 L and hot 0.4001180255688 L; 4 hens 0.840361416048 L and 1.6004721022752 L; 6 hens 1.260542124072 L and 2.4007081534128 L; 10 hens 2.10090354012 L and 4.001180255688 L; 12 hens 2.521084248144 L and 4.8014163068256 L; 20 hens 4.20180708024 L and 8.002360511376 L. Unrounded linear inches, centimetres ÷ 2.54: 0.984251968503937, 3.937007874015748, 5.905511811023622, 9.84251968503937, 11.811023622047244, and 19.68503937007874. Unrounded circular inches: 0.3937007874015748, 1.574803149606299, 2.3622047244094486, 3.937007874015748, 4.724409448818897, and 7.874015748031496.</p>
+<p>Six laying hens at the mild rate drink 0.333 gallons a day, so a 1 US gallon waterer lasts 1 ÷ 0.333 days, which is 3.003 days when 1 ÷ 0.333 is written to three decimal places. The same flock at the hot rate drinks 0.6342 gallons, and 1 ÷ 0.6342 begins 1.576789656. At 4 times the mild baseline, six hens drink 1.332 gallons, and a 1 gallon waterer runs out in under 1 day. The calculator does that division for the flock and the weather you choose. Spills and a second drinker are not in the day count.</p>
+
+<h2 id="intake">Daily intake by bird type and temperature</h2>
+<p>Each row is one published statement, or arithmetic that uses only that statement. Kentucky’s table is gallons per 100 birds per day. A per-bird figure is that printed number divided by 100. Nothing in the table is a midpoint of the other rows.</p>
+<p>Kentucky Table 12.1, “Approximate water consumption for poultry (gallons/100 birds/day).” Per-bird gallons, fluid ounces, and litres are division and conversion. Litre figures are rounded half-up to three decimal places. The chapter page does not print a revision date. It was read on 23 December 2026. The site footer prints © 2026.</p>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Birds</th>
+        <th scope="col">68°F (20°C), gallons per 100</th>
+        <th scope="col">89.6°F (32°C), gallons per 100</th>
+        <th scope="col">Per bird, mild and hot</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Layer pullets</th>
+        <td>Growing average 2.64. Mature 3.43.</td>
+        <td>5.28, printed in the mature-birds hot column.</td>
+        <td>Growing mild: 0.0264 gal, 3.3792 fl oz, 0.100 L. Mature mild: 0.0343 gal, 4.3904 fl oz, 0.130 L. Hot: 0.0528 gal, 6.7584 fl oz, 0.200 L. Unrounded litres: 0.0999348710976, 0.1298396241912, and 0.1998697421952.</td>
+      </tr>
+      <tr>
+        <th scope="row">Laying hens</th>
+        <td>5.55. The growing column on this row is blank.</td>
+        <td>10.57.</td>
+        <td>Mild: 0.0555 gal, 7.104 fl oz, 0.210 L (0.210090354012 L unrounded; 210 ml when 210.090354012 ml is rounded to the nearest millilitre). Hot: 0.1057 gal, 13.5296 fl oz, 0.400 L (0.4001180255688 L unrounded; 400 ml when 400.1180255688 ml is rounded to the nearest millilitre).</td>
+      </tr>
+      <tr>
+        <th scope="row">Broiler chickens</th>
+        <td>Growing average 4.23. Mature 6.60.</td>
+        <td>13.21.</td>
+        <td>Growing mild: 0.0423 gal, 5.4144 fl oz, 0.160 L. Mature mild: 0.066 gal, 8.448 fl oz, 0.250 L. Hot: 0.1321 gal, 16.9088 fl oz, 0.500 L. Unrounded litres: 0.1601229184632, 0.249837177744, and 0.5000528966664.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>Kentucky’s twice-as-much sentence is a weight rule, not a second gallon table. Under normal conditions, chickens consume, by weight, approximately twice as much water as food. The chapter does not convert that sentence into gallons. <a href="https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Water%20Requirements%20of%20Poultry%20-%20eXtension_1.pdf">Ohio 4-H’s hosted eXtension sheet, “Water Requirements of Poultry”</a> (Dr. Jacquie Jacob, University of Kentucky; the PDF records 29 December 2017) says that at normal temperatures chickens typically consume twice as much water as feed. <a href="https://extension.umd.edu/sites/extension.umd.edu/files/2022-04/Water%20Quality%20&%20Quantity%20Influence%20Flock%20Performance.pdf">Mississippi State University Extension, “Water Quality and Quantity Influence Flock Performance”</a> (Tom Tabler, Jessica Wells, Morgan Farnell, Yi Liang, Jonathan R. Moyle, and F. Dustan Clark; Publication 2869, copyright 2014; hosted by University of Maryland Extension) says water intake is roughly twice the weight of feed intake. Approximately, typically, and roughly are the words those pages print. This page does not turn a pound of feed into a gallon of water. Feed weights are on <a href="/how-much-do-chickens-eat/">how much chickens eat</a>.</p>
+<p>The same Mississippi State sheet says a bird can survive for weeks without feed but only for a few days if water is not available. The Ohio 4-H sheet says animals can survive longer without food than they can without water. Those are survival sentences. They are not a daily intake.</p>
+
+<h2 id="heat">Heat stress and summer water needs</h2>
+<p>Minnesota’s heat-stress page prints the thermoneutral zone for most poultry as 60 to 75 degrees Fahrenheit. 60°F is 15.6°C when (60 − 32) × 5/9 is rounded to one decimal place (15.555…). 75°F is 23.9°C when (75 − 32) × 5/9 is rounded to one decimal place (23.888…). As temperatures increase towards 85°F, the birds adjust their behavior and decrease feed intake and production. 85°F is 29.4°C when (85 − 32) × 5/9 is rounded to one decimal place (29.444…). When air temperature increases towards 100°F, core body temperatures increase to lethal temperatures unless relief is provided. 100°F is 37.8°C when (100 − 32) × 5/9 is rounded to one decimal place (37.777…). The page says these temperatures can shift with humidity, care, and building conditions.</p>
+<p>During heat stress, Minnesota says birds increase water intake by 2 to 4 times the normal amount. Kentucky’s Table 12.1 hot column is a different statement: laying hens 10.57 gallons per 100 at 89.6°F, which is 10.57 ÷ 5.55 times the mild hen row. That quotient begins 1.904504504. It is not 2, and it is not 4. Kentucky’s separate sentence is that during extreme heat stress the requirement may easily quadruple. Mississippi State says that during extreme heat stress water intake may triple or even quadruple. Ohio 4-H says that during periods of high temperature, water consumption can double or quadruple. 2 times, 2 to 4 times, triple, quadruple, and the 89.6°F column are all printed. This page does not collapse them. The calculator’s extreme choice is 4 times the mild baseline, labeled as that upper bound.</p>
+<p>Minnesota’s water list for heat is sufficient water space, operating waterers, and cool water temperatures, which encourage drinking. It also says to flush water lines and waterers routinely to keep the water fresh and cool. The calculator’s day count does not replace that flush. In heat, refresh the water even when a full container would last more than one day on the table. Ventilation for a closed coop is on <a href="/how-much-ventilation-does-a-chicken-coop-need/">how much ventilation a chicken coop needs</a>. This page does not size the vent.</p>
+
+<h2 id="winter">Winter water needs</h2>
+<p><a href="https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather">University of Minnesota Extension, “Caring for chickens in cold weather”</a> (Colleen Carlson and Hannah Lochner, reviewed in 2026) says water is necessary for digestion and that without water, chickens stop eating. The birds should have free access to fresh, clean water, and in cold weather that water has to be kept from freezing. <a href="https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133">University of Maryland Extension, FS-1133</a> (Jon Moyle, Maegan Perdue, Emily Lhaman, and Jennifer Timmons; June 2020, updated 27 January 2023) says water consumption typically declines in winter and the birds still need water to survive. Water that has frozen over is not available to them, and they cannot break through the ice. The sheet says to check and replace the water several times a day.</p>
+<p>Kentucky’s Table 12.1 does not print a winter column. This page does not invent a January gallon figure from the 68°F row. Methods for keeping water liquid are on <a href="/how-to-keep-chicken-water-from-freezing/">how to keep chicken water from freezing</a>. A frozen drinker is also a reason hens stop laying, on <a href="/why-chickens-stop-laying/#water">why chickens stop laying</a>.</p>
+
+<h2 id="drinkers">Drinker count and space per bird</h2>
+<p><a href="https://www.legislation.gov.uk/uksi/2002/1646/schedules/made">The Welfare of Farmed Animals (England) (Amendment) Regulations 2002, SI 2002/1646</a>, Schedule 3A, is the non-cage laying-hen schedule on the “as made” page. Paragraph 3 says all laying hens must have either continuous drinking troughs providing 2.5 cm per hen or circular drinking troughs providing 1 cm per hen. Where nipple drinkers or cups are used, there shall be at least one nipple drinker or cup for every 10 hens. Where drinking points are plumbed in, at least two cups or two nipple drinkers shall be within reach of each hen. 2.5 cm is 0.98 inches when 2.5 ÷ 2.54 is rounded to two decimal places (0.98425…). 1 cm is 0.39 inches when 1 ÷ 2.54 is rounded to two decimal places (0.39370…). Schedule 3D on the same page is titled “conditions applicable to all systems” and does not print those trough lengths. This page cites the schedule that does. The regulation is England’s laying-hen rule. It is not a United States backyard statute, and this page does not apply it as one.</p>
+<p><a href="https://www.rspca.org.uk/documents/d/rspca/rspca-standards-justification-for-laying-hens">RSPCA Welfare Standards for Laying Hens, justification document</a> (© RSPCA 2025) prints the minimum number of drinkers: nipples, 1 per 10 hens; cups, 1 per 10 hens; circular trough space (including bells), 1.0 cm per hen; linear trough space, 2.5 cm per hen; and never less than 2. The document says those standards are in line with legislation (1999/74/EC, 1999). The “never less than 2” floor is why a flock of 1, 4, 6, 10, or 12 hens still needs 2 nipples or cups: one blocked nipple or one tipped waterer would otherwise be the only drinker. Twenty hens at 1 per 10 still need 2. Twenty-one hens need 3, because 21 ÷ 10 is more than 2.</p>
+<p>The calculator uses those minima. It does not size a commercial nipple line, and it does not pick a backyard fount. How many hens the housing pages allow on a floor is a different measurement, on the <a href="/coop-and-run-size/">space guide</a>.</p>
+
+<h2 id="quality">Water quality and cleaning</h2>
+<p>Mississippi State’s sheet says water quality can affect digestion, absorption, and flock health. Birds generally accept water on the acid side (pH less than 7) better than water on the basic or alkaline side (pH greater than 7). A pH of 6.2 to 6.8, that sheet says, seems to work well for chickens. High pH is often characterized by high levels of calcium and magnesium, which can build up and clog the water system. Scale in lines and drinkers can leave leaky nipples. Iron can give a reddish-brown color. Sulfur can give a rotten-egg smell. Iron or manganese sulfates can cause a bitter taste. High sulfates with magnesium or sodium can have a laxative effect and wet litter. High sodium and chloride may increase water consumption and also wet litter. The sheet says chickens are very sensitive to excess sodium, and that water softeners are not recommended in most cases because they replace calcium and magnesium with sodium.</p>
+<p>Ohio 4-H’s sheet, written by the same Kentucky author named on the PDF, says drinking water should be clear, tasteless, odorless, and colorless. It says poultry prefer water with a pH of 6.0 to 6.8 but can tolerate 4 to 8, that pH less than 6 has been shown to negatively affect chicken performance, and that pH above 8 might reduce water consumption. 6.2 to 6.8 and 6.0 to 6.8 are both printed. This page does not average them. Hard water, Ohio says, can cause sludge in water lines. The Mississippi State sheet is the one that ties scale to clogged lines, leaky nipples, and wet litter from mineral laxative effects. Neither sheet is a backyard cleaning schedule with a day count. Minnesota’s heat page is the one that says to flush lines and waterers routinely so the water stays fresh and cool.</p>
+
+<h2 id="limits">What this page does not decide</h2>
+<p>It does not pick Kentucky’s 5.55 gallons per 100 over the twice-by-weight rule. Those are two published statements, one a table and one a weight ratio. It does not treat 10.57 gallons per 100 at 89.6°F as a doubling, or as a quadrupling. It does not turn 4 times the mild baseline into a measured flock result. The calculator’s extreme choice says that in the result. It does not apply England’s Schedule 3A as a United States law. It does not invent a winter gallon rate. It does not size the coop. Allowances for floor and run are on the <a href="/coop-and-run-size/">space guide</a>. It does not decide why a hen stopped laying. That checklist is the <a href="/why-chickens-stop-laying/">laying guide</a>. It does not copy the frozen-water methods onto this page. Those methods stay on <a href="/how-to-keep-chicken-water-from-freezing/">how to keep chicken water from freezing</a>.</p>
+<p>It does not claim a percentage of flocks, a breed-by-breed drink the cited pages do not print, or a result this site measured. Nothing on this page is a test.</p>
+
+<h2 id="references">References</h2>
+<p>Pages and PDFs were read on 23 December 2026. Dates in the entries are the dates those documents print, except where the note says a date is absent.</p>
+<ol class="references">
+  <li>University of Kentucky Animal &amp; Food Sciences. “Chapter 12: Introduction.” Table 12.1, gallons per 100 birds per day. Under normal conditions, approximately twice as much water as food by weight. Extreme heat stress: the requirement may easily quadruple. The page does not print a revision date. The footer prints © 2026. <a href="https://afs.mgcafe.uky.edu/poultry/chapter-12-introduction">https://afs.mgcafe.uky.edu/poultry/chapter-12-introduction</a></li>
+  <li>Sally Noll and Sabrina Florentino. “Preventing heat stress in poultry.” University of Minnesota Extension. Reviewed in 2026. Thermoneutral zone 60 to 75°F. Towards 85°F, behavior change and lower feed intake and production. Towards 100°F, core temperature can rise to lethal levels without relief. Heat stress: water intake 2 to 4 times normal. Cool water, working drinkers, sufficient waterer space, and routine flushing. <a href="https://extension.umn.edu/poultry-care-and-management/preventing-heat-stress-poultry">https://extension.umn.edu/poultry-care-and-management/preventing-heat-stress-poultry</a></li>
+  <li>Tom Tabler, Jessica Wells, Morgan Farnell, Yi Liang, Jonathan R. Moyle, and F. Dustan Clark. “Water Quality and Quantity Influence Flock Performance.” Mississippi State University Extension, Publication 2869. Copyright 2014. Hosted by University of Maryland Extension. Weeks without feed, a few days without water. Intake roughly twice feed weight; may triple or quadruple in extreme heat. pH below 7 accepted better than above 7. Minerals, scale, clogged lines, leaky nipples, and wet litter. <a href="https://extension.umd.edu/sites/extension.umd.edu/files/2022-04/Water%20Quality%20&%20Quantity%20Influence%20Flock%20Performance.pdf">https://extension.umd.edu/sites/extension.umd.edu/files/2022-04/Water%20Quality%20&%20Quantity%20Influence%20Flock%20Performance.pdf</a></li>
+  <li>The Welfare of Farmed Animals (England) (Amendment) Regulations 2002, SI 2002/1646, Schedule 3A, as made. Continuous troughs 2.5 cm per hen. Circular troughs 1 cm per hen. At least one nipple or cup per 10 hens. Where plumbed in, at least two cups or two nipple drinkers within reach of each hen. <a href="https://www.legislation.gov.uk/uksi/2002/1646/schedules/made">https://www.legislation.gov.uk/uksi/2002/1646/schedules/made</a></li>
+  <li>RSPCA. “RSPCA standards justification for laying hens.” © RSPCA 2025. Drinker minima: 1 nipple per 10 hens, 1 cup per 10 hens, 1.0 cm circular trough or bell rim per hen, 2.5 cm linear trough per hen, and never fewer than 2. <a href="https://www.rspca.org.uk/documents/d/rspca/rspca-standards-justification-for-laying-hens">https://www.rspca.org.uk/documents/d/rspca/rspca-standards-justification-for-laying-hens</a></li>
+  <li>Dr. Jacquie Jacob, University of Kentucky. “Water Requirements of Poultry.” eXtension sheet hosted by Ohio 4-H. The PDF records 29 December 2017. At normal temperatures, twice as much water as feed. High temperature: consumption can double or quadruple. Supporting extension sheet on poultry water quality and quantity. <a href="https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Water%20Requirements%20of%20Poultry%20-%20eXtension_1.pdf">https://ohio4h.org/sites/ohio4h/files/imce/animal_science/Poultry/Water%20Requirements%20of%20Poultry%20-%20eXtension_1.pdf</a></li>
+  <li>Colleen Carlson and Hannah Lochner. “Caring for chickens in cold weather.” University of Minnesota Extension. Reviewed in 2026. Water is necessary for digestion. Without water, chickens stop eating. <a href="https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather">https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather</a></li>
+  <li>Jon Moyle, Maegan Perdue, Emily Lhaman, and Jennifer Timmons. “Winter Weather and Small Flocks: What You Need to Know,” FS-1133. University of Maryland Extension. June 2020. Updated 27 January 2023. Water consumption typically declines in winter. Birds still need liquid water and cannot break through ice. <a href="https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133">https://extension.umd.edu/resource/winter-weather-and-small-flocks-what-you-need-know-fs-1133</a></li>
+</ol>
