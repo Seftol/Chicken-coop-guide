@@ -94,6 +94,7 @@ GUIDE_GROUPS = (
         (
             "do-chickens-need-heat-in-winter",
             "how-to-keep-chicken-water-from-freezing",
+            "how-much-water-do-chickens-drink",
             "how-to-introduce-new-chickens-to-flock",
         ),
     ),
