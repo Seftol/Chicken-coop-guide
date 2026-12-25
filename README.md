@@ -54,4 +54,4 @@ Leave `basePath` as `/Chicken-coop-guide` for the current GitHub Pages project U
 
 ## Affiliate links
 
-No affiliate program has been joined, and the site has no tracking IDs. When one is joined, the rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Pages that declare `affiliate: true` get a disclosure notice at the top automatically.
+The site is in the Petscosset programme on Awin. The rules for marking a paid link are in [CONTRIBUTING.md](CONTRIBUTING.md). The disclosure lives on `/affiliate-disclosure/`, which is linked in the footer. Guide pages do not get a disclosure notice at the top.
