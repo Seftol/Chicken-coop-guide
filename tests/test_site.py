@@ -1797,6 +1797,155 @@ process.stdout.write(JSON.stringify({
                 (item["birds"], item["type"], item["stage"], item["weather"], item["capacity"], item["unit"]),
             )
 
+    def test_light_page_and_calculator(self):
+        import os
+
+        page = self.read("how-much-light-do-chickens-need/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="calculator"', page)
+        self.assertIn('id="light-calculator"', page)
+        self.assertIn('id="winter-table"', page)
+        self.assertIn('id="hours"', page)
+        self.assertIn('id="timer"', page)
+        self.assertIn('id="darkness"', page)
+        self.assertIn('id="bulbs"', page)
+        self.assertIn('id="leds"', page)
+        self.assertIn('id="pullets"', page)
+        self.assertIn('id="day-bar"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/light-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("14 to 16 hours", page)
+        self.assertIn("10.7639104", page)
+        self.assertIn("18.580608", page)
+        self.assertIn("about one third of the day", page)
+        self.assertIn("at least 10 lux", page)
+        self.assertIn("9-watt", page)
+        self.assertIn("02:30", page)
+        for url in LIGHT_URLS:
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/why-chickens-stop-laying/",
+            "/when-do-chickens-start-laying-eggs/",
+            "/do-chickens-need-heat-in-winter/",
+            "/how-many-chickens-for-eggs/",
+            "/how-many-nesting-boxes-per-chicken/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-much-light-do-chickens-need/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-much-light-do-chickens-need/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-26</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How much light do chickens need to lay eggs? Hours, bulb size and timer calculator",
+            guide,
+        )
+        self.assertIn("winter light calculator with cited sources", guide)
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(listing.index("Eggs and laying"), listing.index("How much light do chickens need"))
+        self.assertLess(
+            listing.index("How much light do chickens need"),
+            listing.index("Flock care"),
+        )
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-much-light-do-chickens-need/"', home)
+        self.assertIn(f'href="{base}/how-much-light-do-chickens-need/#calculator"', home)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.LIGHT_JS);
+const cases = [
+  ["07:30", "16:30", 14, "32", "sqft", "upto10", 15],
+  ["07:30", "16:30", 16, "32", "sqft", "upto10", 15],
+  ["07:30", "16:30", 15, "32", "sqft", "over10", 30],
+  ["07:30", "16:30", 14, "32", "m2", "upto10", 15],
+  ["06:00", "20:00", 14, "200", "sqft", "upto10", 15],
+  ["08:00", "16:00", 16, "201", "sqft", "over10", 30],
+  ["07:00", "21:30", 14, "18.580608", "m2", "upto10", 15],
+];
+const snaps = cases.map(([sunrise, sunset, target, area, unit, ceiling, ramp]) => {
+  const model = calc.plan(sunrise, sunset, target, area, unit, ceiling, ramp);
+  return { sunrise, sunset, target, area, unit, ceiling, ramp, snap: calc.snapshot(model) };
+});
+const rendered = {
+  defaults: calc.render(calc.plan("07:30", "16:30", 14, "32", "sqft", "upto10", 15)),
+  sixteen: calc.render(calc.plan("07:30", "16:30", 16, "32", "sqft", "upto10", 15)),
+  already: calc.render(calc.plan("06:00", "20:00", 14, "200", "sqft", "upto10", 15)),
+  over: calc.render(calc.plan("07:30", "16:30", 14, "32", "sqft", "over10", 30)),
+  metres: calc.render(calc.plan("07:30", "16:30", 14, "32", "m2", "upto10", 15)),
+};
+process.stdout.write(JSON.stringify({
+  snaps,
+  rendered,
+  bad: [
+    calc.plan("", "16:30", 14, "32", "sqft", "upto10", 15).error ? "sunrise" : "accepted-sunrise",
+    calc.plan("07:30", "07:30", 14, "32", "sqft", "upto10", 15).error ? "order" : "accepted-order",
+    calc.plan("07:30", "16:30", 12, "32", "sqft", "upto10", 15).error ? "target" : "accepted-target",
+    calc.plan("07:30", "16:30", 14, "0", "sqft", "upto10", 15).error ? "area" : "accepted-area",
+    calc.plan("07:30", "16:30", 14, "32", "yd", "upto10", 15).error ? "unit" : "accepted-unit",
+    calc.plan("07:30", "16:30", 14, "32", "sqft", "tall", 15).error ? "ceiling" : "accepted-ceiling",
+    calc.plan("07:30", "16:30", 14, "32", "sqft", "upto10", 20).error ? "ramp" : "accepted-ramp",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "LIGHT_JS": str(ROOT / "assets" / "light-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["bad"],
+            ["sunrise", "order", "target", "area", "unit", "ceiling", "ramp"],
+        )
+        self.assertIn("9 hours", payload["rendered"]["defaults"])
+        self.assertIn("5 hours", payload["rendered"]["defaults"])
+        self.assertIn("2:30 a.m.", payload["rendered"]["defaults"])
+        self.assertIn("7:30 a.m.", payload["rendered"]["defaults"])
+        self.assertIn("10 hours", payload["rendered"]["defaults"])
+        self.assertIn("20 weeks", payload["rendered"]["defaults"])
+        self.assertIn("1 bulb", payload["rendered"]["defaults"])
+        self.assertIn("8 hours", payload["rendered"]["sixteen"])
+        self.assertIn("12:30 a.m.", payload["rendered"]["sixteen"])
+        self.assertIn("supplemental morning light is 0", payload["rendered"]["already"])
+        self.assertIn("13-watt", payload["rendered"]["over"])
+        self.assertIn("0.09290304", payload["rendered"]["metres"])
+        for item in payload["snaps"]:
+            expected = light_snapshot(
+                item["sunrise"],
+                item["sunset"],
+                item["target"],
+                item["area"],
+                item["unit"],
+                item["ceiling"],
+                item["ramp"],
+            )
+            self.assertEqual(
+                item["snap"],
+                expected,
+                (
+                    item["sunrise"],
+                    item["sunset"],
+                    item["target"],
+                    item["area"],
+                    item["unit"],
+                    item["ceiling"],
+                    item["ramp"],
+                ),
+            )
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
@@ -1977,6 +2126,16 @@ FEED_URLS = (
 )
 
 
+LIGHT_URLS = (
+    "https://extension.umaine.edu/publications/2227e/",
+    "https://www.extension.arizona.edu/publication/lighting-schedules-arizona-backyard-laying-flocks",
+    "https://site.extension.uga.edu/poultrytips/2026/10/use-of-led-bulbs-for-lighting-backyard-poultry-flocks/",
+    "https://extension.oregonstate.edu/catalog/pnw-565-why-did-my-chickens-stop-laying",
+    "https://www.legislation.gov.uk/uksi/2007/2078/schedule/5",
+    "https://www.gov.uk/government/publications/poultry-on-farm-welfare/poultry-welfare-recommendations",
+)
+
+
 WATER_INTAKE_URLS = (
     "https://afs.mgcafe.uky.edu/poultry/chapter-12-introduction",
     "https://extension.umn.edu/poultry-care-and-management/preventing-heat-stress-poultry",
@@ -2131,6 +2290,71 @@ def water_snapshot(
         "linearCm": pair(linear_cm),
         "circularCm": pair(circular_cm),
         "underOneDay": days < 1,
+    }
+
+
+def light_snapshot(
+    sunrise_raw: str,
+    sunset_raw: str,
+    target_hours: int,
+    area_raw: str,
+    unit: str,
+    ceiling: str,
+    ramp_minutes: int,
+) -> dict:
+    """Match assets/light-calculator.js plan/snapshot for a valid input."""
+    from fractions import Fraction
+
+    def parse_time(raw: str) -> int:
+        hours, minutes = raw.split(":")[:2]
+        return int(hours) * 60 + int(minutes)
+
+    sunrise = parse_time(sunrise_raw)
+    sunset = parse_time(sunset_raw)
+    entered = Fraction(area_raw)
+    m2 = Fraction(9290304, 100000000)
+    if unit == "sqft":
+        sqft = entered
+        entered_m2 = sqft * m2
+    elif unit == "m2":
+        entered_m2 = entered
+        sqft = entered / m2
+    else:
+        raise AssertionError(unit)
+    daylight = sunset - sunrise
+    target = target_hours * 60
+    supplemental = 0 if daylight >= target else target - daylight
+    total_light = daylight if daylight >= target else target
+    timer_on = sunrise - supplemental
+    dark = 1440 - total_light
+    gap = 0 if daylight >= target else target - daylight
+    ramp_weeks = 0 if gap == 0 else (gap + ramp_minutes - 1) // ramp_minutes
+    bulbs = (sqft.numerator + sqft.denominator * 200 - 1) // (sqft.denominator * 200)
+    watts = 9 if ceiling == "upto10" else 13
+
+    def pair(value: Fraction) -> str:
+        return f"{value.numerator}/{value.denominator}"
+
+    return {
+        "sunrise": str(sunrise),
+        "sunset": str(sunset),
+        "targetHours": str(target_hours),
+        "unit": unit,
+        "ceiling": ceiling,
+        "rampMinutes": str(ramp_minutes),
+        "sqft": pair(sqft),
+        "enteredM2": pair(entered_m2),
+        "daylight": str(daylight),
+        "supplemental": str(supplemental),
+        "totalLight": str(total_light),
+        "timerOn": str(timer_on),
+        "timerOff": str(sunrise),
+        "dark": str(dark),
+        "meetsDark": dark >= 480,
+        "rampWeeks": str(ramp_weeks),
+        "bulbs": str(bulbs),
+        "wattsLed": str(watts),
+        "naturalMeetsTarget": daylight >= target,
     }
 
 
