@@ -94,15 +94,11 @@ class SiteBuildTests(unittest.TestCase):
                 ids.append(part.split('"', 1)[0])
             self.assertEqual(len(ids), len(set(ids)), path)
 
-    def test_affiliate_banner_only_when_flagged(self):
+    def test_affiliate_banner_is_not_shown_on_guides(self):
         banner = "<strong>Affiliate links.</strong>"
-        for relative in (
-            "index.html",
-            "about/index.html",
-            "coop-and-run-size/index.html",
-            "guides/index.html",
-        ):
-            self.assertNotIn(banner, self.read(relative))
+        for path in self.dist.rglob("*.html"):
+            self.assertNotIn(banner, path.read_text(encoding="utf-8"), path)
+            self.assertNotIn('class="affiliate-note"', path.read_text(encoding="utf-8"), path)
 
     def test_metadata_and_sitemap(self):
         guide = self.read("coop-and-run-size/index.html")
@@ -197,8 +193,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn(f'<meta name="description" content="{description}">', guide)
         self.assertEqual(guide.count("<h1>Chicken coop dimensions: how big should a coop be?</h1>"), 1)
         self.assertIn(f'"headline": "{title}"', guide)
-        self.assertIn('"dateModified": "2026-12-09"', guide)
-        self.assertIn('<time datetime="2026-12-09">9 December 2026</time>', guide)
+        self.assertIn('"dateModified": "2026-12-25"', guide)
+        self.assertIn('<time datetime="2026-12-25">25 December 2026</time>', guide)
         self.assertIn('id="per-bird"', guide)
         self.assertIn("How many square feet per chicken?", guide)
         self.assertIn("How much run space per chicken?", guide)
@@ -235,7 +231,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('id="chart"', guide)
         sitemap = self.read("sitemap.xml")
         block = sitemap.split(f"{self.config['baseUrl']}/coop-and-run-size/", 1)[1].split("</url>", 1)[0]
-        self.assertIn("<lastmod>2026-12-09</lastmod>", block)
+        self.assertIn("<lastmod>2026-12-25</lastmod>", block)
 
     def test_calculator_sources_are_linked(self):
         guide = self.read("coop-and-run-size/index.html")
@@ -243,6 +239,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn(source["url"], guide, source["id"])
         allowed = {source["url"] for source in self.guidelines["sources"]}
         allowed.add(self.config["repository"])
+        allowed.update(PETSCOSSET_AWIN_HTML_URLS)
         for url in urls_in(guide):
             if url.startswith(self.config["baseUrl"]):
                 continue
@@ -359,7 +356,8 @@ class SiteBuildTests(unittest.TestCase):
         pages = build.load_pages(ROOT)
         layout = (ROOT / "layout" / "base.html").read_text(encoding="utf-8")
         rendered = build.render_page(meta, pages, self.config, layout, self.guidelines)
-        self.assertIn("<strong>Affiliate links.</strong>", rendered)
+        self.assertNotIn("<strong>Affiliate links.</strong>", rendered)
+        self.assertNotIn('class="affiliate-note"', rendered)
         self.assertIn('target="_blank"', rendered)
         self.assertIn(f'href="{self.config["basePath"]}/about/"', rendered)
         self.assertIn('href="https://example.com/product"', rendered)
@@ -438,7 +436,9 @@ process.stdout.write(JSON.stringify(cases));
         self.assertIn('id="egg-calculator"', page)
         self.assertIn(f'{self.config["basePath"]}/assets/egg-calculator.js', page)
         self.assertNotIn("Affiliate links.", page)
-        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('class="affiliate-note"', page)
+        self.assertIn("data-affiliate", (ROOT / "content" / "pages" / "how-many-chickens-for-eggs.html").read_text(encoding="utf-8"))
+        self.assertIn('rel="sponsored nofollow noopener"', page)
         self.assertIn(f"{self.config['baseUrl']}/how-many-chickens-for-eggs/", self.read("sitemap.xml"))
         for url in EGG_SOURCE_URLS:
             self.assertIn(url, page, url)
@@ -2002,6 +2002,74 @@ process.stdout.write(JSON.stringify({
         for article in articles:
             self.assertGreaterEqual(counts.get(article["path"], 0), 3, article["path"])
 
+    def test_petscosset_affiliate_links_and_disclosure(self):
+        space = self.read("coop-and-run-size/index.html")
+        eggs = self.read("how-many-chickens-for-eggs/index.html")
+        disclosure = self.read("affiliate-disclosure/index.html")
+        privacy = self.read("privacy/index.html")
+        disclaimer = self.read("disclaimer/index.html")
+        home = self.read("index.html")
+        pet22 = PETSCOSSET_AWIN_HTML_URLS[0]
+        pet28 = PETSCOSSET_AWIN_HTML_URLS[1]
+        self.assertIn(pet22, space)
+        self.assertIn(pet28, space)
+        self.assertIn(pet28, eggs)
+        self.assertNotIn(pet22, eggs)
+        self.assertIn("Recommended Flock Size: 2–3 standard chickens.", space)
+        self.assertIn("Recommended Flock Size: 4–6 standard chicken.", space)
+        self.assertIn("Recommended Flock Size: 4–6 standard chicken.", eggs)
+        self.assertNotIn("we tested", space.lower())
+        self.assertNotIn("we tested", eggs.lower())
+        self.assertNotIn("tested by us", space.lower())
+        self.assertNotIn("tested by us", eggs.lower())
+        for page in (space, eggs):
+            self.assertNotIn('class="affiliate-note"', page)
+            self.assertNotIn("<strong>Affiliate links.</strong>", page)
+            for match in re.finditer(r"<a\b[^>]*href=\"https://www\.awin1\.com/[^\"]+\"[^>]*>", page):
+                tag = match.group(0)
+                self.assertIn('rel="sponsored nofollow noopener"', tag)
+                self.assertIn('target="_blank"', tag)
+                self.assertIn("awinmid=131534", tag)
+                self.assertIn("awinaffid=3161255", tag)
+                self.assertIn("ued=", tag)
+        self.assertIn("Petscosset programme on Awin", disclosure)
+        self.assertIn("may earn a commission", disclosure)
+        self.assertIn("does not change the price", disclosure)
+        self.assertIn("3161255", disclosure)
+        self.assertIn("131534", disclosure)
+        self.assertNotIn("The page will show a short notice at the top", disclosure)
+        self.assertNotIn("We have not joined them", disclosure)
+        self.assertIn("Petscosset", privacy)
+        self.assertIn("Awin", privacy)
+        self.assertNotIn("There are no affiliate links today", privacy)
+        self.assertIn("affiliate disclosure", disclaimer)
+        self.assertNotIn("if any are added later", disclaimer)
+        self.assertIn(f'href="{self.config["basePath"]}/affiliate-disclosure/"', home)
+        self.assertNotIn("Impressum", home)
+        self.assertNotIn("Impressum", disclosure)
+        self.assertNotIn("Impressum", disclaimer)
+        for relative in (
+            "index.html",
+            "guides/index.html",
+            "about/index.html",
+            "how-much-roost-space-per-chicken/index.html",
+            "how-many-nesting-boxes-per-chicken/index.html",
+            "how-much-bedding-for-chicken-coop/index.html",
+            "how-much-ventilation-does-a-chicken-coop-need/index.html",
+            "hardware-cloth-vs-chicken-wire/index.html",
+            "how-to-keep-chicken-water-from-freezing/index.html",
+            "do-chickens-need-heat-in-winter/index.html",
+            "why-chickens-stop-laying/index.html",
+            "when-do-chickens-start-laying-eggs/index.html",
+            "how-long-do-fresh-chicken-eggs-last/index.html",
+            "how-much-do-chickens-eat/index.html",
+            "how-much-water-do-chickens-drink/index.html",
+            "how-to-introduce-new-chickens-to-flock/index.html",
+        ):
+            other = self.read(relative)
+            self.assertNotIn("awin1.com", other, relative)
+            self.assertNotIn("data-affiliate", other, relative)
+
 
 EGG_RATES = {
     "uf-90": (9, 10),
@@ -2012,6 +2080,11 @@ EGG_RATES = {
     "unh-06": (3, 5),
     "ncsu-50": (1, 2),
 }
+
+PETSCOSSET_AWIN_HTML_URLS = (
+    "https://www.awin1.com/cread.php?awinmid=131534&amp;awinaffid=3161255&amp;ued=https%3A%2F%2Fpetscosset.com%2Fproducts%2Flarge-hen-house-with-nesting-box-removable-tray-pet22w-red",
+    "https://www.awin1.com/cread.php?awinmid=131534&amp;awinaffid=3161255&amp;ued=https%3A%2F%2Fpetscosset.com%2Fproducts%2Flarge-6-nest-chicken-coop-with-run-waterproof-cover-for-4-6-hens-pet28",
+)
 
 EGG_SOURCE_URLS = (
     "https://extension.unh.edu/blog/2025/07/all-about-eggs-audio",

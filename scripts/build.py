@@ -475,17 +475,6 @@ def format_updated(iso: str) -> str:
     return f"{parsed.day} {MONTHS[parsed.month - 1]} {parsed.year}"
 
 
-def disclosure_html(config: dict) -> str:
-    href = f"{config['basePath']}/affiliate-disclosure/"
-    return (
-        '<aside class="affiliate-note" role="note">'
-        "<p><strong>Affiliate links.</strong> If you buy through a marked link on this page, "
-        "we may earn a commission. The price you pay does not change. "
-        f'<a href="{html.escape(href, quote=True)}">Affiliate disclosure</a>.</p>'
-        "</aside>"
-    )
-
-
 def breadcrumb_html(page: dict, config: dict) -> str:
     if page["path"] in ("/", "/404.html"):
         return ""
@@ -633,7 +622,7 @@ def render_page(page: dict, pages: list[dict], config: dict, layout: str, guidel
         "json_ld": json_ld(page, config),
         "nav": nav_html(pages, page, config),
         "footer": footer_html(config),
-        "disclosure": disclosure_html(config) if page["affiliate"] else "",
+        "disclosure": "",
         "updated": updated,
         "crumbs": breadcrumb_html(page, config),
         "related": related_guides_html(page, pages, config),

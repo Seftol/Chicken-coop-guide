@@ -25,7 +25,7 @@ The block at the top of the file is `key: value`, one pair per line. It is not f
 | `nav` | no | `true` to show the page in the header. Default `false`. |
 | `nav_label` | no | Short header label. Defaults to `title`. |
 | `nav_order` | no | Integer. Lower numbers come first. Home is 10, Guides is 15, the space guide is 20, About is 30. |
-| `affiliate` | no | `true` if the page contains affiliate links. Default `false`. The build then inserts the disclosure notice. |
+| `affiliate` | no | `true` if the page contains affiliate links. Default `false`. The disclosure itself lives on `/affiliate-disclosure/`, not as a notice on the guide. |
 | `sitemap` | no | `false` to omit the page. Default `true`. The 404 page is omitted. |
 | `robots` | no | Defaults to `index, follow`, or `noindex, follow` for `404.html`. |
 | `draft` | no | `true` skips the page. |
@@ -99,9 +99,7 @@ The space guide’s numbers live in `data/space-guidelines.json` and are interpr
 
 Only after the owner has joined the program and given you a real tracking URL.
 
-1. Set `affiliate: true` in the frontmatter. The build adds this notice at the top of that page and no other page:
-
-   > Affiliate links. If you buy through a marked link on this page, we may earn a commission. The price you pay does not change.
+1. Set `affiliate: true` in the frontmatter. Do not add a disclosure notice to the guide. The footer already links `/affiliate-disclosure/`.
 
 2. Mark each paid link. Do not type the `rel` yourself:
 
@@ -113,9 +111,9 @@ Only after the owner has joined the program and given you a real tracking URL.
 
 3. A `data-affiliate` link with `affiliate: false` fails the build. A link you marked `rel="sponsored"` yourself, without `data-affiliate`, also fails the build.
 
-Programs named on the disclosure page, none of which are joined yet: Omlet via Awin, Amazon Associates, Chewy, and Tractor Supply. Do not invent an affiliate ID, a campaign parameter, or a link shortener.
+The joined programme is Petscosset on Awin, publisher ID 3161255, advertiser ID 131534. Deep links use `https://www.awin1.com/cread.php?awinmid=131534&awinaffid=3161255&ued=` plus the URL-encoded product page. Do not invent an affiliate ID, a campaign parameter, or a link shortener. Match a product link to a flock size the product page itself prints, and only on a page where a coop fits the reader’s question.
 
-Update `content/pages/affiliate-disclosure.html` and `content/pages/privacy.html` when the first real affiliate link is added, so those pages no longer say that no affiliate links exist.
+Keep `content/pages/affiliate-disclosure.html` and `content/pages/privacy.html` accurate when the programme or the links change.
 
 ## 5. Build, preview, and check
 
@@ -161,3 +159,4 @@ Read the warning lines. A warning is not proof the URL is alive. Open it.
 - `python3 -m unittest discover -s tests -v` passes.
 - `python3 scripts/linkcheck.py` passes for internal links, and every new external URL either returns success or is a warning you have opened yourself.
 - `affiliate` is `false` unless a real joined-program link is on the page.
+- Guide pages with affiliate links do not show a disclosure banner. The footer still links `/affiliate-disclosure/`.
