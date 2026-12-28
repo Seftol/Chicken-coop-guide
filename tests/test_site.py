@@ -1946,6 +1946,144 @@ process.stdout.write(JSON.stringify({
                 ),
             )
 
+    def test_laying_years_page_and_calculator(self):
+        import os
+
+        page = self.read("how-many-years-do-chickens-lay-eggs/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="calculator"', page)
+        self.assertIn('id="laying-years-calculator"', page)
+        self.assertIn('id="worked-example"', page)
+        self.assertIn('id="checkpoints"', page)
+        self.assertIn('id="sources-say"', page)
+        self.assertIn('id="lifespan"', page)
+        self.assertIn('id="by-age"', page)
+        self.assertIn('id="breeds"', page)
+        self.assertIn('id="egg-quality"', page)
+        self.assertIn('id="steady-supply"', page)
+        self.assertIn('id="assumptions"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/laying-years-calculator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("3–4 years", page)
+        self.assertIn("five to 10 years", page)
+        self.assertIn("usually stops around 7", page)
+        self.assertIn("Meyer Hatchery", page)
+        self.assertIn("221", page)
+        self.assertIn("93.2–97.1", page)
+        self.assertIn("likely conservative for heritage breeds", page)
+        for url in LAYING_YEARS_URLS:
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/why-chickens-stop-laying/",
+            "/how-many-chickens-for-eggs/",
+            "/when-do-chickens-start-laying-eggs/",
+            "/how-much-light-do-chickens-need/",
+            "/how-to-introduce-new-chickens-to-flock/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-many-years-do-chickens-lay-eggs/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-many-years-do-chickens-lay-eggs/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-28</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How many years do chickens lay eggs? Egg production by age, lifespan and a flock egg forecast",
+            guide,
+        )
+        self.assertIn("flock egg forecast by laying year with cited assumptions", guide)
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(listing.index("Eggs and laying"), listing.index("How many years do chickens lay eggs?"))
+        self.assertLess(
+            listing.index("Chickens stopped laying?"),
+            listing.index("How many years do chickens lay eggs?"),
+        )
+        self.assertLess(
+            listing.index("How many years do chickens lay eggs?"),
+            listing.index("How much light do chickens need"),
+        )
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-many-years-do-chickens-lay-eggs/"', home)
+        self.assertIn(f'href="{base}/how-many-years-do-chickens-lay-eggs/#calculator"', home)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.LAYING_YEARS_JS);
+const meyer = calc.plan(4, "mixed", 1, "custom", "both", 260);
+const year2 = meyer.forecasts[0].rows.find((row) => row.year === 2);
+const worked = calc.plan(4, "mixed", 1, "custom", "both", 250);
+const fromYear3 = calc.plan(4, "heritage", 3, "leghorn", "both", 250);
+const highOnly = calc.plan(1, "hybrid", 1, "rir", "high", 250);
+const rendered = {
+  meyer: calc.render(meyer),
+  heritage: calc.render(fromYear3),
+  worked: calc.render(worked),
+};
+process.stdout.write(JSON.stringify({
+  meyer: calc.snapshot(meyer),
+  year2Hen: year2.henYear,
+  year2Flock: year2.flockYear,
+  year1Hen: meyer.forecasts[0].rows[0].henYear,
+  year7Hen: meyer.forecasts[0].rows[6].henYear,
+  workedYear2: worked.forecasts[0].rows[1].henYear,
+  workedHenWeek1: worked.forecasts[0].rows[0].henWeek,
+  workedFlockWeek1: worked.forecasts[0].rows[0].flockWeek,
+  workedCumulativeFlock: worked.forecasts[0].cumulativeFlock,
+  bothEnds: fromYear3.forecasts.map((item) => item.firstYear),
+  highOnly: highOnly.forecasts[0].firstYear,
+  rendered,
+  bad: [
+    calc.plan(0, "mixed", 1, "custom", "both", 250).error ? "hens" : "accepted-hens",
+    calc.plan(101, "mixed", 1, "custom", "both", 250).error ? "hens-high" : "accepted-high",
+    calc.plan(4, "nope", 1, "custom", "both", 250).error ? "breed" : "accepted-breed",
+    calc.plan(4, "mixed", 8, "custom", "both", 250).error ? "year" : "accepted-year",
+    calc.plan(4, "mixed", 1, "custom", "both", 49).error ? "custom" : "accepted-custom",
+    calc.plan(4, "mixed", 1, "unknown", "both", 250).error ? "preset" : "accepted-preset",
+    calc.plan(4, "mixed", 1, "leghorn", "mid", 250).error ? "end" : "accepted-end",
+  ],
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "LAYING_YEARS_JS": str(ROOT / "assets" / "laying-years-calculator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["year2Hen"], "221")
+        self.assertEqual(payload["year2Flock"], "884")
+        self.assertEqual(payload["year1Hen"], "260")
+        self.assertEqual(payload["year7Hen"], "52")
+        self.assertEqual(payload["workedYear2"], "212.5")
+        self.assertEqual(payload["workedHenWeek1"], "4.8")
+        self.assertEqual(payload["workedFlockWeek1"], "19.2")
+        self.assertEqual(payload["workedCumulativeFlock"], "4000")
+        self.assertEqual(payload["bothEnds"], [250, 300])
+        self.assertEqual(payload["highOnly"], 280)
+        self.assertEqual(
+            payload["bad"],
+            ["hens", "hens-high", "breed", "year", "custom", "preset", "end"],
+        )
+        self.assertEqual(
+            [row["henYear"] for row in payload["meyer"]["forecasts"][0]["rows"]],
+            ["260", "221", "182", "143", "104", "78", "52"],
+        )
+        self.assertIn("221", payload["rendered"]["meyer"])
+        self.assertIn("Meyer Hatchery", payload["rendered"]["meyer"])
+        self.assertIn("likely conservative for heritage breeds", payload["rendered"]["heritage"])
+        self.assertIn("212.5", payload["rendered"]["worked"])
+        self.assertIn("4.8", payload["rendered"]["worked"])
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
@@ -2196,6 +2334,25 @@ FEED_URLS = (
     "https://extension.rutgers.edu/fs148",
     "https://www.bhwt.org.uk/feeding-your-hens/",
     "https://extension.oregonstate.edu/catalog/pnw-477-how-feed-your-laying-hens",
+)
+
+
+LAYING_YEARS_URLS = (
+    "https://livestock.extension.wisc.edu/articles/life-cycle-of-a-laying-hen/",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs",
+    "https://www.vt.edu/content/dam/pubs_ext_vt_edu/APSC/apsc-172/APSC-172.pdf",
+    "https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/2902/2902-1097/APSC-180.pdf",
+    "https://ask.ifas.ufl.edu/publication/PS029/pdf",
+    "https://extension.oregonstate.edu/catalog/pnw-565-why-did-my-chickens-stop-laying",
+    "https://poultry.extension.org/articles/poultry-management/raising-chickens-for-egg-production/",
+    "https://extension.unh.edu/resource/producing-your-own-eggs",
+    "https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina",
+    "https://pubs.nmsu.edu/_circulars/CR477.pdf",
+    "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/Brown%20Alt/BRN%20ALT%20STD%20ENG.pdf",
+    "https://www.isa-poultry.com/en/product/isa-brown/",
+    "https://www.bhwt.org.uk/adopt-hens/newly-adopted-hens/",
+    "https://meyerhatchery.zendesk.com/hc/en-us/articles/4428961069325-How-Quickly-Will-My-Laying-Hens-Slow-Down-Egg-Production",
+    "https://livestockconservancy.org/wp-content/uploads/2025/04/PickaBreedChickens2025-WATERMARKED.pdf",
 )
 
 
