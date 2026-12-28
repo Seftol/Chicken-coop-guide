@@ -1,0 +1,314 @@
+---
+title: How many years do chickens lay eggs? Egg production by age, lifespan and a flock egg forecast
+description: How many years hens keep laying, how output falls with age, how long backyard chickens live, and a flock egg forecast by laying year with cited assumptions.
+path: /how-many-years-do-chickens-lay-eggs/
+updated: 2026-12-28
+published: 2026-12-28
+schema: article
+nav: false
+affiliate: false
+sitemap: true
+related: why-chickens-stop-laying, how-many-chickens-for-eggs, when-do-chickens-start-laying-eggs, how-much-light-do-chickens-need
+---
+<h1>How many years do chickens lay eggs? Egg production by age, lifespan and a flock egg forecast</h1>
+
+<aside class="short-answer" aria-labelledby="short-answer">
+  <h2 id="short-answer">Short answer</h2>
+  <p>Wisconsin says hens may live 6–8 years in backyard flocks, and most flocks produce eggs for 3–4 years. Minnesota says hens can continue for five to 10 years, with peak production in the first two years. Virginia says hens can live 8–10 years, and egg production usually stops around 7 years of age. Oregon says chickens normally produce well until they are 2 to 3 years old, then production declines. Those statements stay separate. Meyer Hatchery’s general rule of thumb, labelled as that hatchery’s estimate, is 100% of first-year eggs in laying year 1, then 85%, 70%, 55%, 40%, 30%, and 20% through year 7. The forecast below uses that curve. It is not an extension measurement.</p>
+</aside>
+<h2 id="calculator">Flock egg forecast by laying year</h2>
+<p>The form applies Meyer Hatchery’s year-by-year percentages to the first-year eggs you choose, then multiplies by the hen count. Weekly eggs are the annual estimate ÷ 52. That division is arithmetic, rounded to 1 decimal place. A worked table for 4 hens and 250 first-year eggs sits further down and does not need JavaScript.</p>
+<form id="laying-years-calculator" class="calc" action="#worked-example">
+  <div class="field">
+    <label for="laying-hens">Number of hens</label>
+    <input id="laying-hens" name="hens" type="number" inputmode="numeric" min="1" max="100" value="4" required>
+    <p class="hint">Whole number, 1 to 100. The default is 4, matching the worked example.</p>
+  </div>
+  <fieldset>
+    <legend>Breed type</legend>
+    <label class="choice">
+      <input type="radio" name="breed" value="hybrid">
+      <span>Hybrid layer (e.g. ISA Brown, Hy-Line Brown, commercial-type) <small>Meyer Hatchery says high-output breeds drop sharply after the first season. The percentages are still Meyer’s average curve.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="breed" value="heritage">
+      <span>Heritage / dual-purpose <small>The same Meyer curve is shown, labelled as likely conservative for heritage breeds. No cited source prints a separate heritage percentage.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="breed" value="mixed" checked>
+      <span>Mixed or not sure <small>Uses Meyer Hatchery’s average estimated rate across breeds.</small></span>
+    </label>
+  </fieldset>
+  <div class="field">
+    <label for="laying-year">Current laying year of the hens</label>
+    <select id="laying-year" name="year">
+      <option value="1" selected>Laying year 1</option>
+      <option value="2">Laying year 2</option>
+      <option value="3">Laying year 3</option>
+      <option value="4">Laying year 4</option>
+      <option value="5">Laying year 5</option>
+      <option value="6">Laying year 6</option>
+      <option value="7">Laying year 7</option>
+    </select>
+    <p class="hint">Laying year 1 is the first year of lay. Wisconsin and UF/IFAS say hens begin at about 18–22 weeks, depending on breed. Oregon says 18 to 20 weeks. Minnesota says around six months. The start age varies, so this form asks for the laying year rather than converting an age in weeks into a laying year.</p>
+  </div>
+  <fieldset>
+    <legend>First-year eggs per hen per year</legend>
+    <label class="choice">
+      <input type="radio" name="preset" value="leghorn">
+      <span>White Leghorn 250–300 <small><a href="https://extension.unh.edu/resource/producing-your-own-eggs">UNH Extension</a> yearly estimate.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="preset" value="rir">
+      <span>Rhode Island Red 250–280 <small>UNH Extension yearly estimate.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="preset" value="rock">
+      <span>Barred Rock / Black Australorp / Buff Orpington 200–280 <small>UNH Extension yearly estimate. The same range is printed for each of those three names.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="preset" value="ameraucana">
+      <span>Ameraucana / Easter Eggers 180–200 <small>UNH Extension yearly estimate.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="preset" value="cochin">
+      <span>Standard Cochin 100–160 <small>UNH Extension yearly estimate.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="preset" value="custom" checked>
+      <span>Custom <small>A whole number from 50 to 400. The default 250 is the worked example, not a breed figure UNH printed as 250 alone.</small></span>
+    </label>
+  </fieldset>
+  <fieldset id="range-end-field">
+    <legend>Which end of a UNH range</legend>
+    <label class="choice">
+      <input type="radio" name="end" value="low">
+      <span>Low end <small>Uses the lower number UNH printed. The range is not averaged.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="end" value="high">
+      <span>High end <small>Uses the higher number UNH printed.</small></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="end" value="both" checked>
+      <span>Show both ends <small>Two tables, one for the low end and one for the high end. No midpoint is calculated.</small></span>
+    </label>
+  </fieldset>
+  <div class="field" id="custom-eggs-field">
+    <label for="custom-eggs">Custom first-year eggs per hen</label>
+    <input id="custom-eggs" name="custom" type="number" inputmode="numeric" min="50" max="400" value="250">
+    <p class="hint">Used only when Custom is selected. Whole number, 50 to 400.</p>
+  </div>
+  <button type="submit">Show the laying-year forecast</button>
+  <div id="laying-years-results" aria-live="polite"></div>
+</form>
+<noscript>
+  <p>The form needs JavaScript. The worked example further down does not. It is 4 hens, 250 first-year eggs per hen, from laying year 1 through year 7, at Meyer Hatchery’s percentages.</p>
+</noscript>
+<script src="/assets/laying-years-calculator.js" defer></script>
+
+<nav class="on-this-page" aria-labelledby="on-this-page"><h2 id="on-this-page">On this page</h2><ol><li><a href="#calculator">Forecast</a></li><li><a href="#checkpoints">Sourced checkpoints</a></li><li><a href="#worked-example">Worked example</a></li><li><a href="#sources-say">What the sources say</a></li><li><a href="#lifespan">Lifespan vs laying years</a></li><li><a href="#by-age">Egg production by age</a></li><li><a href="#breeds">Hybrid vs heritage</a></li><li><a href="#egg-quality">Egg size and shells</a></li><li><a href="#steady-supply">Steady egg supply</a></li><li><a href="#assumptions">What the forecast assumes</a></li><li><a href="#limits">What this page does not decide</a></li><li><a href="#references">References</a></li></ol></nav>
+
+<aside class="next-step">
+  <p><strong>Next step:</strong> To size the flock for the eggs a household eats, use <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>. If eggs stopped suddenly, start with the checklist on <a href="/why-chickens-stop-laying/">why chickens stop laying</a>.</p>
+</aside>
+<p>This page is the multi-year arc: how long hens keep laying, how output falls by laying year, how long backyard chickens live, and a flock forecast. The first-egg calendar is on <a href="/when-do-chickens-start-laying-eggs/">when chickens start laying eggs</a>. Day length for hens already in lay is on <a href="/how-much-light-do-chickens-need/">how much light chickens need</a>. A sudden stop is a different question from a slow decline with age.</p>
+
+<h2 id="checkpoints">Sourced checkpoints that do not use Meyer</h2>
+<p>These figures come from extension pages and a commercial breeder standard. They do not use Meyer Hatchery’s percentages. Use them to compare with the forecast, not to replace it.</p>
+<div class="table-scroll">
+  <table>
+    <caption>Checkpoints printed by the cited pages. None of these rows is Meyer Hatchery’s year-by-year percentage.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Source</th>
+        <th scope="col">What it prints</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://ask.ifas.ufl.edu/publication/PS029/pdf">UF/IFAS PS-35</a></th>
+        <td>Peak about 90%, 6–8 weeks after laying begins. Gradually declines to about 65% after 12 months of lay.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://extension.unh.edu/resource/producing-your-own-eggs">UNH Extension</a></th>
+        <td>Ten hens about nine eggs a day once started. A 10-hen flock eases off to six to seven eggs a day after 13 months of production.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina">NC State Extension</a></th>
+        <td>Twelve hens average 9 or 10 eggs a day for several months, peak at 32 to 34 weeks of age, and may slow to only 6 eggs a day by the 12th month after laying begins.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/Brown%20Alt/BRN%20ALT%20STD%20ENG.pdf">Hy-Line Brown, May 2026</a></th>
+        <td>Commercial alternative-systems hen-day percentages by age in weeks, listed in the table below. This is a commercial breeder standard under commercial management, shown as a benchmark for how a hybrid layer’s rate eases through about 100 weeks of age. 100 weeks × 7 = 700 days, about 1.9 years. It is not a backyard measurement.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div class="table-scroll">
+  <table>
+    <caption>Hy-Line Brown Commercial Layers – Alternative Systems (International Standards), May 2026. Hen-day production by age in weeks. Commercial management, not a backyard flock.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Age</th>
+        <th scope="col">Hen-day %</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">35–36 weeks</th><td>93.2–97.1</td></tr>
+      <tr><th scope="row">52 weeks</th><td>90.9–94.9</td></tr>
+      <tr><th scope="row">60 weeks</th><td>88.9–92.9</td></tr>
+      <tr><th scope="row">72 weeks</th><td>84.5–88.4</td></tr>
+      <tr><th scope="row">80 weeks</th><td>81.0–84.9</td></tr>
+      <tr><th scope="row">90 weeks</th><td>76.5–80.2</td></tr>
+      <tr><th scope="row">100 weeks</th><td>71.7–75.3</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The same Hy-Line guide prints hen-day eggs to 60 weeks as 259.6–272.4, and hen-day eggs to 100 weeks as 485.2–508.6. Percent peak on that summary is 93.2–97.1%. <a href="https://www.isa-poultry.com/en/product/isa-brown/">ISA Poultry’s ISA Brown page</a> prints a laying period of 18–100 weeks, a peak of production of 97%, eggs hen housed 476, and that the bird is capable of laying up to 500 first quality eggs. Those ISA figures are a commercial product summary, not a backyard count.</p>
+<p>NMSU Circular 477 says that under good management a layer in a small flock produces four or five eggs per week, and that a laying hen normally lays for more than 12 months. Minnesota says hens lay roughly six eggs a week. Those weekly figures are first-period rates on those pages. They are not Meyer’s later-year percentages.</p>
+
+<h2 id="worked-example">Worked example without JavaScript</h2>
+<p>Four hens, 250 first-year eggs per hen, starting in laying year 1. Each later year is 250 times Meyer Hatchery’s percentage. Weekly eggs are the annual estimate ÷ 52, rounded to 1 decimal place. Flock weekly eggs use the same division on the flock’s annual total, not the rounded hen-week figure times 4.</p>
+<div class="table-scroll">
+  <table>
+    <caption>Worked forecast: 4 hens, 250 first-year eggs per hen, Meyer Hatchery percentages. Weekly figures are annual ÷ 52, rounded to 1 decimal place.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Laying year</th>
+        <th scope="col">Meyer percentage</th>
+        <th scope="col">Eggs per hen per year</th>
+        <th scope="col">Eggs per hen per week</th>
+        <th scope="col">Eggs per week, 4 hens</th>
+        <th scope="col">Eggs per year, 4 hens</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>100%</td><td>250</td><td>4.8</td><td>19.2</td><td>1000</td></tr>
+      <tr><th scope="row">2</th><td>85%</td><td>212.5</td><td>4.1</td><td>16.3</td><td>850</td></tr>
+      <tr><th scope="row">3</th><td>70%</td><td>175</td><td>3.4</td><td>13.5</td><td>700</td></tr>
+      <tr><th scope="row">4</th><td>55%</td><td>137.5</td><td>2.6</td><td>10.6</td><td>550</td></tr>
+      <tr><th scope="row">5</th><td>40%</td><td>100</td><td>1.9</td><td>7.7</td><td>400</td></tr>
+      <tr><th scope="row">6</th><td>30%</td><td>75</td><td>1.4</td><td>5.8</td><td>300</td></tr>
+      <tr><th scope="row">7</th><td>20%</td><td>50</td><td>1.0</td><td>3.8</td><td>200</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Cumulative estimated eggs from laying year 1 through year 7: 1000 per hen, 4000 for the flock. That total is arithmetic. Meyer’s own printed example starts from 260, not 250: 260, then 221, 182, 143, 104, 78, and 52. The form reproduces that series when the first-year figure is 260.</p>
+
+<h2 id="sources-say">What the sources say about laying years</h2>
+<p>Each row is one published statement. The years are not averaged into a new number.</p>
+<div class="table-scroll">
+  <table>
+    <caption>Laying-year and lifespan statements, with the source that printed them.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Source</th>
+        <th scope="col">Statement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="https://livestock.extension.wisc.edu/articles/life-cycle-of-a-laying-hen/">University of Wisconsin–Madison Extension</a>, Sandra Stuttgen, “Life Cycle of a Laying Hen”</td>
+        <td>Hens may live in backyard flocks for 6–8 years, and most flocks will produce eggs for 3–4 years. Level of egg production, egg size, and shell quality decrease each year. Most commercial layers are kept for 2–3 years as production decreases after this time. To keep a small flock producing, plan to retire old hens and add young hens (pullets) every 2–3 years. Begin at 18–22 weeks old depending on breed.</td>
+      </tr>
+      <tr>
+        <td><a href="https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs">University of Minnesota Extension</a>, “Raising chickens for eggs,” reviewed 2025</td>
+        <td>Hens begin laying at around six months of age and can continue for five to 10 years, with peak production occurring in the first two years. Egg production drops each year when hens molt and as daylight hours are lost. Roughly six eggs a week.</td>
+      </tr>
+      <tr>
+        <td><a href="https://www.vt.edu/content/dam/pubs_ext_vt_edu/APSC/apsc-172/APSC-172.pdf">Virginia Cooperative Extension, APSC-172NP</a>, Christina Ruszczyk-Murray, 2020</td>
+        <td>Hens can live to be 8–10 years old, but their egg production slows as they age and usually stops around 7 years of age.</td>
+      </tr>
+      <tr>
+        <td><a href="https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/2902/2902-1097/APSC-180.pdf">Virginia Cooperative Extension, APSC-180</a>, Leonie Jacobs and Phillip J. Clauer, 2022</td>
+        <td>Production hens can lay efficiently for two laying cycles. After two or three years, many hens decline in productivity. This varies greatly from bird to bird and between bird strains. Good layers will lay about 50 to 60 weeks per laying cycle. Poor layers and old hens molt more often and lay fewer eggs. Advancing age is listed among common causes of a drop.</td>
+      </tr>
+      <tr>
+        <td><a href="https://ask.ifas.ufl.edu/publication/PS029/pdf">UF/IFAS Extension, PS-35</a>, Jacqueline P. Jacob and others, original April 1998, revised March 2009 and December 2017</td>
+        <td>The laying cycle usually spans about 12 months. Begins about 18–22 weeks. Peak about 90%, 6–8 weeks later. Gradually declines to about 65% after 12 months of lay. Chickens can live for many years and continue to lay eggs for many of these years. After two or three years many hens significantly decline in productivity. Good layers lay about 50 to 60 weeks and then rest in a molt.</td>
+      </tr>
+      <tr>
+        <td><a href="https://extension.oregonstate.edu/catalog/pnw-565-why-did-my-chickens-stop-laying">Oregon State University Extension, PNW 565</a>, James Hermes, published January 2003, reviewed 2023</td>
+        <td>Begins 18 to 20 weeks. Peak about 35 weeks at more than 90%. Peak lasts about 10 weeks, then slowly declines. Single Comb White Leghorn about 265 eggs a year; backyard breeds fewer. Normally produce well until 2 to 3 years old, then egg production declines. Molts become more frequent and prolonged. After 3 years a high-producing hen may have produced more than 30 times her body weight in eggs.</td>
+      </tr>
+      <tr>
+        <td><a href="https://poultry.extension.org/articles/poultry-management/raising-chickens-for-egg-production/">poultry.extension.org</a>, Jacquie Jacob, “Raising Chickens for Egg Production,” no date printed</td>
+        <td>Many home flocks produce eggs on and off for three to four years. Each year, the level of egg production is lower than the previous year. Egg size increases and shell quality decreases each year. Commercial-type hens may give a higher level of production initially, but other breeds tend to lay for more years.</td>
+      </tr>
+      <tr>
+        <td><a href="https://extension.unh.edu/resource/producing-your-own-eggs">University of New Hampshire Extension</a>, “Producing Your Own Eggs”</td>
+        <td>Ten hens about nine eggs a day once started. As hens age, they gradually lay fewer eggs. A 10-hen flock eases off to six to seven eggs a day after 13 months of production. Breed table of yearly eggs, used as the presets on the forecast.</td>
+      </tr>
+      <tr>
+        <td><a href="https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina">NC State Extension</a>, “Keeping Garden Chickens in North Carolina,” 1 April 2008, reviewed 23 May 2024</td>
+        <td>Each hen around two eggs every three days, up to 15 dozen eggs, during her first laying year, then about two eggs every four days, or up to 12 dozen eggs, in year two. Heritage breeds when slightly less than one egg a day per hen in the first year is adequate and hardy hens that produce regularly over a longer period of their lives are wanted. Twelve-hen daily counts as in the checkpoints above. Dual-purpose breeds: production slows after a few years.</td>
+      </tr>
+      <tr>
+        <td><a href="https://meyerhatchery.zendesk.com/hc/en-us/articles/4428961069325-How-Quickly-Will-My-Laying-Hens-Slow-Down-Egg-Production">Meyer Hatchery</a>, “How Quickly Will My Laying Hens Slow Down Egg Production?”, marked Updated, “2 years ago”</td>
+        <td>A hatchery’s general rule of thumb, not an extension measurement. Table columns: Chicken Age, Average Estimated Annual Production Rate, Estimated Production. Year 1 100% and 260 eggs, then 85% and 221, 70% and 182, 55% and 143, 40% and 104, 30% and 78, 20% and 52. A 15% drop each year after the first year; after about 5 years of age the yearly drop slows to about 10%. Most hens, if well cared for, can lay for an average of 10 years or more, but output by age 6 or 7 will only be 10 to 20% of year-one output at best.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>Wisconsin’s 3–4 years of flock production, Minnesota’s five to 10 years, Virginia’s usual stop around 7 years, Oregon’s 2 to 3 years of good production, Jacob’s three to four years for many home flocks, and Meyer’s 10 years or more of laying with a much smaller late output, are all printed. This page does not collapse them.</p>
+
+<h2 id="lifespan">Lifespan vs laying years</h2>
+<p>A hen can still be alive after the years those pages describe as useful laying. Wisconsin’s 6–8 years of backyard life sits beside its 3–4 years of flock egg production. Virginia’s 8–10 years of life sits beside production that usually stops around 7. UF/IFAS says chickens can live for many years and continue to lay for many of those years, then says many hens significantly decline after two or three years. Minnesota’s five to 10 years is a laying span, and that page does not print a separate lifespan.</p>
+<p>Meyer Hatchery says most hens, if well cared for, can lay for an average of 10 years or more, and that output by age 6 or 7 will only be 10 to 20% of year-one output at best. That is the hatchery’s statement. It is not the same claim as Wisconsin’s 3–4 years of flock production.</p>
+<p><a href="https://www.bhwt.org.uk/adopt-hens/newly-adopted-hens/">British Hen Welfare Trust, “Newly adopted hens”</a> says the hens it rehomes are hybrid hens, and that while it cannot guarantee the lifespan of any hen, most will live between one and three years, with many going on to a ripe old age. That sentence is about hens rehomed at the end of a commercial laying life. It is not a lifespan from hatch, and it is not a backyard laying-year count.</p>
+<p>Wisconsin also says ovulation occurs every 24–26 hours regardless of fertilization, so a rooster is not needed for eggs. That is a laying-day fact. It does not extend the number of laying years.</p>
+
+<h2 id="by-age">Egg production by age and laying year</h2>
+<p>Inside the first laying year the cited pages describe a rise, a peak, and a decline, not a flat weekly rate. UF/IFAS: begins about 18–22 weeks, peak about 90% 6–8 weeks later, then gradually down to about 65% after 12 months of lay. Oregon: begins 18 to 20 weeks, peak about 35 weeks at more than 90%, peak lasts about 10 weeks, then a slow decline. NC State: peak at 32 to 34 weeks of age, then maybe 6 eggs a day from 12 hens by the 12th month after laying begins. UNH: 10 hens about 9 eggs a day once started, then 6 to 7 a day after 13 months. The starting ages themselves are compared on <a href="/when-do-chickens-start-laying-eggs/">when chickens start laying eggs</a>.</p>
+<p>Year by year, NC State says the number of eggs then declines yearly: up to 15 dozen eggs in the first laying year, then up to 12 dozen in year two. 15 × 12 = 180, and 12 × 12 = 144. Those products are arithmetic on the dozen figures NC State printed. Jacob says each year the level of egg production is lower than the previous year. Wisconsin says the level of egg production decreases each year. Minnesota says peak production occurs in the first two years, and that production drops each year at molt and as daylight is lost.</p>
+<p>Meyer Hatchery’s table is the only year-by-year percentage series used in the forecast. The table header says “Chicken Age,” with rows Year 1 through Year 7. The same article’s example talks about a hen’s first year of laying. This page treats those rows as laying years in the forecast, and it labels every figure from that table as Meyer Hatchery’s estimate. The hatchery’s rule of thumb is a 15% drop each year after the first year, then about 10% a year after about 5 years of age. Years 6 and 7 on the table are 30% and 20% of year 1, which is that slower late drop, not another 15-point step from 40%.</p>
+<p>Hy-Line’s commercial hen-day percentages ease from 93.2–97.1 at 35–36 weeks to 71.7–75.3 at 100 weeks. That is a commercial hybrid standard through about 1.9 years of age. It does not print Meyer’s later laying years.</p>
+
+<h2 id="breeds">Hybrid layers vs heritage breeds</h2>
+<p>Jacob says commercial-type hens may give a higher level of production initially, but other breeds tend to lay for more years. The same page says commercial White Leghorns typically do not produce well in home flocks, because they are too flighty. NC State says a commercial breed such as a Leghorn is designed for short-term, high production, and may not be as hardy long term as heritage breeds. The same NC State page suggests heritage breeds when slightly less than one egg a day per hen in the first year is enough and the keeper wants hens that produce regularly over a longer period of their lives. Dual-purpose breeds, that page says, do not lay as many eggs as commercial egg-laying breeds, and production slows after a few years.</p>
+<p>Meyer Hatchery says breeds known for higher egg output, such as the White Leghorn, Golden Buff, and Rhode Island Red, tend to have a much higher annual output in the first season and drop sharply in later years. Many other breeds, such as Wyandottes, Marans, Orpingtons, and Australorps, produce fewer eggs in the first season but can maintain their optimal rate of lay for subsequent years a little better than the high-production breeds. The forecast still uses Meyer’s average curve for heritage / dual-purpose, and it says that curve is likely conservative for those breeds. No cited source prints a separate heritage percentage, so this page does not invent one.</p>
+<p>UNH’s yearly estimates, used as presets, are Barred Rock 200–280, Black Australorp 200–280, Ameraucana/Easter Eggers 180–200, Buff Orpington 200–280, Rhode Island Red 250–280, Standard Cochin 100–160, and White Leghorn 250–300. Oregon’s about 265 eggs for a commercial Single Comb White Leghorn sits inside UNH’s 250–300. Those are first-year-style yearly figures. They are not later-year counts.</p>
+<p><a href="https://livestockconservancy.org/wp-content/uploads/2025/04/PickaBreedChickens2025-WATERMARKED.pdf">The Livestock Conservancy’s heritage chicken chart</a> prints a “Rate of Lay/Yr” for each breed. For the Hamburg it notes that the breed can lay large numbers of eggs over a longer period of their lifetime than most breeds. That is a breed note on that chart, not a percentage decline by laying year.</p>
+
+<h2 id="egg-quality">Egg size and shell quality with age</h2>
+<p>The pages do not agree on egg size. Wisconsin says egg size and shell quality decrease each year. Jacob says egg size increases and shell quality decreases each year. Both statements are printed. This page does not pick one. Hy-Line’s commercial guide prints egg weight 58.0–60.8 g at 32 weeks, 60.6–63.5 g at 70 weeks, and 61.0–64.0 g at 100 weeks, which is a commercial weight series through about 100 weeks, not a backyard size rule. Shell quality declining with age is on Wisconsin and on Jacob. A sudden shell change can also be disease: that checklist item is on <a href="/why-chickens-stop-laying/">why chickens stop laying</a>.</p>
+
+<h2 id="steady-supply">Keeping a steady egg supply</h2>
+<p>Wisconsin says that to keep a small flock producing, owners should plan to retire old hens and add young hens (pullets) every 2–3 years. That is Wisconsin’s interval. It is not averaged with Minnesota’s longer laying span. If those pullets will join birds you already keep, the quarantine and mixing dates are on <a href="/how-to-introduce-new-chickens-to-flock/">how to introduce new chickens to a flock</a>.</p>
+<p>A mixed-age flock is one way to keep some younger hens in the first laying years while older hens lay less. How many hens a household needs at first-year and later rates is on <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>. This page does not repeat that flock-size calculator.</p>
+
+<h2 id="assumptions">What the forecast assumes</h2>
+<ul>
+  <li>The hen count is the number of hens currently laying, or expected to lay through year 7. The form does not subtract deaths.</li>
+  <li>Laying year 1 is the first year of lay. Start age is about 18–22 weeks on Wisconsin and UF/IFAS, 18 to 20 weeks on Oregon, and around six months on Minnesota. The form does not convert weeks of age into a laying year, because those start ages differ.</li>
+  <li>First-year eggs are a UNH yearly estimate, or a custom whole number from 50 to 400. A UNH range is shown as the low end, the high end, or both. The two ends are not averaged.</li>
+  <li>Later years use only Meyer Hatchery’s percentages: 100, 85, 70, 55, 40, 30, and 20. Those percentages are that hatchery’s general rule of thumb. The table header says Average Estimated Annual Production Rate and Estimated Production.</li>
+  <li>Weekly eggs are annual eggs ÷ 52, rounded to 1 decimal place. A year is treated as 52 weeks for that division. The division is arithmetic.</li>
+  <li>The cumulative total adds the yearly estimates from the current laying year through year 7. Years already past are not included.</li>
+  <li>Heritage / dual-purpose uses the same Meyer curve, with a note that Meyer expects those breeds to decline more slowly. No separate heritage percentage is applied.</li>
+  <li>Day length, molt, feed, and illness can cut eggs in any year. Those causes are on <a href="/why-chickens-stop-laying/">why chickens stop laying</a>. The forecast does not model them.</li>
+</ul>
+
+<h2 id="limits">What this page does not decide</h2>
+<p>It does not pick Wisconsin’s 3–4 years over Minnesota’s five to 10 years, or over Virginia’s usual stop around 7. It does not treat Meyer Hatchery’s table as an extension measurement. It does not invent a heritage decline curve. It does not convert Hy-Line’s commercial hen-day percentages into a backyard weekly count. It does not claim a result this site measured. Nothing on this page is a test. If the basket dropped suddenly, use <a href="/why-chickens-stop-laying/">why chickens stop laying</a>. If the question is how many hens to keep, use <a href="/how-many-chickens-for-eggs/">how many chickens for eggs</a>.</p>
+
+<h2 id="references">References</h2>
+<p>Pages were read on 28 December 2026. Dates in the entries are the dates those documents print, except where the note says a date is absent.</p>
+<ol class="references">
+  <li>Sandra Stuttgen. “Life Cycle of a Laying Hen.” University of Wisconsin–Madison Division of Extension. The article does not print a date. The page footer prints © 2026. Backyard lifespan 6–8 years. Most flocks produce eggs for 3–4 years. Production, egg size, and shell quality decrease each year. Commercial layers kept 2–3 years. Add pullets every 2–3 years. Begin at 18–22 weeks. Ovulation every 24–26 hours regardless of fertilization. <a href="https://livestock.extension.wisc.edu/articles/life-cycle-of-a-laying-hen/">https://livestock.extension.wisc.edu/articles/life-cycle-of-a-laying-hen/</a></li>
+  <li>Betsy Wieland, Nora Nolden, and Sabrina Florentino. “Raising chickens for eggs.” University of Minnesota Extension. Reviewed in 2025. Begin around six months. Continue five to 10 years. Peak in the first two years. Roughly six eggs a week. Production drops each year at molt and as daylight is lost. <a href="https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs">https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs</a></li>
+  <li>Christina Ruszczyk-Murray. “Ten Things to Know Before You Get Chickens,” APSC-172NP. Virginia Cooperative Extension. 2020. Live 8–10 years. Production slows with age and usually stops around 7 years. <a href="https://www.vt.edu/content/dam/pubs_ext_vt_edu/APSC/apsc-172/APSC-172.pdf">https://www.vt.edu/content/dam/pubs_ext_vt_edu/APSC/apsc-172/APSC-172.pdf</a></li>
+  <li>Leonie Jacobs and Phillip J. Clauer. “Why Have My Hens Stopped Laying?”, APSC-180. Virginia Cooperative Extension. The PDF prints 2022. Two laying cycles. After two or three years many hens decline. Varies by bird and strain. Good layers about 50 to 60 weeks per cycle. Poor layers and old hens molt more often and lay fewer eggs. <a href="https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/2902/2902-1097/APSC-180.pdf">https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/2902/2902-1097/APSC-180.pdf</a></li>
+  <li>Jacqueline P. Jacob, Henry R. Wilson, Richard D. Miles, Gary D. Butcher, and F. Ben Mather. “Factors Affecting Egg Production in Backyard Chicken Flocks,” PS-35. UF/IFAS Extension. Original April 1998. Revised March 2009 and December 2017. Cycle about 12 months. Begin about 18–22 weeks. Peak about 90%. About 65% after 12 months of lay. Live many years. After two or three years many hens significantly decline. Good layers about 50 to 60 weeks, then a molt. <a href="https://ask.ifas.ufl.edu/publication/PS029/pdf">https://ask.ifas.ufl.edu/publication/PS029/pdf</a></li>
+  <li>James Hermes. “Why did my chickens stop laying?”, PNW 565. Oregon State University Extension Service. Published January 2003, reviewed 2023. Begin 18 to 20 weeks. Peak about 35 weeks at more than 90%, lasting about 10 weeks. Single Comb White Leghorn about 265 eggs a year. Produce well until 2 to 3 years old, then decline. After 3 years a high-producing hen may have produced more than 30 times her body weight in eggs. <a href="https://extension.oregonstate.edu/catalog/pnw-565-why-did-my-chickens-stop-laying">https://extension.oregonstate.edu/catalog/pnw-565-why-did-my-chickens-stop-laying</a></li>
+  <li>Jacquie Jacob. “Raising Chickens for Egg Production.” poultry.extension.org. No date printed. Many home flocks produce on and off for three to four years. Fewer eggs each year. Egg size increases and shell quality decreases each year. Commercial-type hens may produce more at first; other breeds tend to lay for more years. <a href="https://poultry.extension.org/articles/poultry-management/raising-chickens-for-egg-production/">https://poultry.extension.org/articles/poultry-management/raising-chickens-for-egg-production/</a></li>
+  <li>University of New Hampshire Extension. “Producing Your Own Eggs.” The article text does not print a date. Page metadata records published 9 January 2018 and modified 17 May 2023. Ten hens about nine eggs a day. Six to seven eggs a day after 13 months. Yearly breed estimates used as presets. <a href="https://extension.unh.edu/resource/producing-your-own-eggs">https://extension.unh.edu/resource/producing-your-own-eggs</a></li>
+  <li>NC State Extension. “Keeping Garden Chickens in North Carolina.” Publication date 1 April 2008. Reviewed/Revised 23 May 2024. First year up to 15 dozen eggs; year two up to 12 dozen. Heritage breeds for a longer productive period. Twelve hens 9 or 10 eggs a day, peak at 32 to 34 weeks, maybe 6 a day by the 12th month. Dual-purpose production slows after a few years. <a href="https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina">https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina</a></li>
+  <li>Marcy Ward. “Small Poultry Flock Management,” Circular 477. New Mexico State University. Revised August 2015. Four or five eggs per week under good management. A laying hen normally lays for more than 12 months. <a href="https://pubs.nmsu.edu/_circulars/CR477.pdf">https://pubs.nmsu.edu/_circulars/CR477.pdf</a></li>
+  <li>Hy-Line International. “Hy-Line Brown Commercial Layers – Alternative Systems (International Standards),” Performance Standards Guide. May 2026. The PDF footer also prints HLBrown_CS_Alt_2026.05.27. Hen-day percentages from 35–36 weeks through 100 weeks. Hen-day eggs to 60 weeks 259.6–272.4. Hen-day eggs to 100 weeks 485.2–508.6. Commercial standard, not a backyard measurement. <a href="https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/Brown%20Alt/BRN%20ALT%20STD%20ENG.pdf">https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/Brown%20Alt/BRN%20ALT%20STD%20ENG.pdf</a></li>
+  <li>ISA Poultry. “ISA Brown.” The product page does not print a revision date. The footer prints © 2026. Laying period 18–100 weeks. Peak of production 97%. Eggs hen housed 476. Capable of laying up to 500 first quality eggs. <a href="https://www.isa-poultry.com/en/product/isa-brown/">https://www.isa-poultry.com/en/product/isa-brown/</a></li>
+  <li>British Hen Welfare Trust. “Newly adopted hens.” No date printed on the article. The footer prints © 2026. Rehomed hens are hybrid hens. Most will live between one and three years, with many going on to a ripe old age. That lifespan is after rehoming, not from hatch. <a href="https://www.bhwt.org.uk/adopt-hens/newly-adopted-hens/">https://www.bhwt.org.uk/adopt-hens/newly-adopted-hens/</a></li>
+  <li>Meyer Hatchery. “How Quickly Will My Laying Hens Slow Down Egg Production?” The page says Updated and “2 years ago.” Table of estimated annual production from year 1 to year 7. General rule of thumb: 15% drop each year after the first year, then about 10% after about 5 years of age. High-output breeds drop sharply; Wyandottes, Marans, Orpingtons, and Australorps keep their optimal rate a little better. <a href="https://meyerhatchery.zendesk.com/hc/en-us/articles/4428961069325-How-Quickly-Will-My-Laying-Hens-Slow-Down-Egg-Production">https://meyerhatchery.zendesk.com/hc/en-us/articles/4428961069325-How-Quickly-Will-My-Laying-Hens-Slow-Down-Egg-Production</a></li>
+  <li>The Livestock Conservancy. “Quick Reference Guide to Heritage Chickens.” The PDF filename includes 2025. Rate of Lay/Yr by breed. Hamburg note: lay large numbers of eggs over a longer period of their lifetime than most breeds. <a href="https://livestockconservancy.org/wp-content/uploads/2025/04/PickaBreedChickens2025-WATERMARKED.pdf">https://livestockconservancy.org/wp-content/uploads/2025/04/PickaBreedChickens2025-WATERMARKED.pdf</a></li>
+</ol>
