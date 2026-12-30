@@ -2084,6 +2084,130 @@ process.stdout.write(JSON.stringify({
         self.assertIn("212.5", payload["rendered"]["worked"])
         self.assertIn("4.8", payload["rendered"]["worked"])
 
+    def test_grit_shell_page_and_checker(self):
+        import os
+
+        page = self.read("do-chickens-need-grit-and-oyster-shell/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="checker"', page)
+        self.assertIn('id="grit-shell-checker"', page)
+        self.assertIn('id="compare"', page)
+        self.assertIn('id="who"', page)
+        self.assertIn('id="free-range"', page)
+        self.assertIn('id="shells"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/grit-shell-checker.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("3 to 4 percent", page)
+        self.assertIn("2.5 to 3.5 percent", page)
+        self.assertIn("at least 3.5 percent", page)
+        self.assertIn("3.25 percent", page)
+        self.assertIn("15 to 16 weeks", page)
+        self.assertIn("chick- or pullet-sized grit", page)
+        for url in GRIT_SHELL_URLS:
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/how-much-do-chickens-eat/",
+            "/how-much-do-chickens-eat/#stages",
+            "/why-chickens-stop-laying/",
+            "/why-chickens-stop-laying/#feed",
+            "/when-do-chickens-start-laying-eggs/",
+            "/how-many-years-do-chickens-lay-eggs/",
+            "/do-chickens-need-grit-and-oyster-shell/#checker",
+        ):
+            if path.endswith("#checker"):
+                continue
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/do-chickens-need-grit-and-oyster-shell/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/do-chickens-need-grit-and-oyster-shell/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2026-12-30</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "Do chickens need grit and oyster shell? Grit vs oyster shell, who needs which, and a feeder setup checker",
+            guide,
+        )
+        self.assertIn("plus a feeder setup checker", guide)
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(
+            listing.index("How much do chickens eat?"),
+            listing.index("Do chickens need grit and oyster shell?"),
+        )
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/do-chickens-need-grit-and-oyster-shell/"', home)
+        self.assertIn(
+            f'href="{base}/do-chickens-need-grit-and-oyster-shell/#checker"',
+            home,
+        )
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.GRIT_JS);
+const layers = calc.plan({layers: true, feed: "layer", range: "no"});
+const mixed = calc.plan({chicks: true, layers: true, feed: "layer", range: "no"});
+const allflock = calc.plan({layers: true, feed: "allflock", range: "yes"});
+const chicks = calc.plan({chicks: true, feed: "starter", range: "no"});
+const scratch = calc.plan({layers: true, others: true, feed: "scratch", range: "yes"});
+const none = calc.plan({feed: "layer", range: "no"});
+const badFeed = calc.plan({layers: true, feed: "mash", range: "no"});
+process.stdout.write(JSON.stringify({
+  layersOyster: layers.oyster,
+  layersDisagree: layers.gritDisagree,
+  mixedOyster: mixed.oyster,
+  mixedWarn: mixed.warnings.join(" "),
+  mixedFeed: mixed.feedNotes.join(" "),
+  allflockOyster: allflock.oyster,
+  allflockNotes: allflock.shellNotes.join(" "),
+  allflockFeed: allflock.feedNotes.join(" "),
+  chicksOyster: chicks.oyster,
+  chicksGrit: chicks.gritSize,
+  scratchGrit: scratch.gritNeeded,
+  scratchOyster: scratch.oyster,
+  none: none.error ? "invalid" : "accepted",
+  badFeed: badFeed.error ? "invalid" : "accepted",
+  layersHtml: calc.render(layers),
+  chicksHtml: calc.render(chicks),
+  mixedHtml: calc.render(mixed),
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "GRIT_JS": str(ROOT / "assets" / "grit-shell-checker.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["layersOyster"], "yes")
+        self.assertTrue(payload["layersDisagree"])
+        self.assertEqual(payload["mixedOyster"], "yes")
+        self.assertIn("Layer feed is in the feeder", payload["mixedWarn"])
+        self.assertIn("mixed flock", payload["mixedFeed"])
+        self.assertEqual(payload["allflockOyster"], "yes")
+        self.assertIn("required", payload["allflockNotes"])
+        self.assertNotIn("mixed-flock path", payload["allflockNotes"])
+        self.assertIn("all-flock or grower", payload["allflockFeed"])
+        self.assertEqual(payload["chicksOyster"], "no")
+        self.assertEqual(payload["chicksGrit"], "chick-size grit")
+        self.assertTrue(payload["scratchGrit"])
+        self.assertEqual(payload["scratchOyster"], "yes")
+        self.assertEqual(payload["none"], "invalid")
+        self.assertEqual(payload["badFeed"], "invalid")
+        self.assertIn("Oyster-shell dish: yes", payload["layersHtml"])
+        self.assertIn("Oyster-shell dish: no", payload["chicksHtml"])
+        self.assertIn("chick-size grit", payload["chicksHtml"])
+        self.assertIn("Layer feed is in the feeder", payload["mixedHtml"])
+        self.assertNotIn("/how-much-do-chickens-eat/", payload["layersHtml"])
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
@@ -2203,6 +2327,7 @@ process.stdout.write(JSON.stringify({
             "how-much-do-chickens-eat/index.html",
             "how-much-water-do-chickens-drink/index.html",
             "how-to-introduce-new-chickens-to-flock/index.html",
+            "do-chickens-need-grit-and-oyster-shell/index.html",
         ):
             other = self.read(relative)
             self.assertNotIn("awin1.com", other, relative)
@@ -2334,6 +2459,25 @@ FEED_URLS = (
     "https://extension.rutgers.edu/fs148",
     "https://www.bhwt.org.uk/feeding-your-hens/",
     "https://extension.oregonstate.edu/catalog/pnw-477-how-feed-your-laying-hens",
+)
+
+GRIT_SHELL_URLS = (
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-chickens-for-eggs",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/raising-layer-chicks-and-pullets",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/diseases-of-small-poultry-flocks",
+    "https://www.bhwt.org.uk/blog/health-welfare/why-does-my-chicken-need-grit/",
+    "https://www.bhwt.org.uk/hen-health/health-problems/soft-shell-eggs/",
+    "https://extension.oregonstate.edu/catalog/pnw-477-how-feed-your-laying-hens",
+    "https://poultry.extension.org/articles/feeds-and-feeding-of-poultry/feeding-chickens-for-egg-production/",
+    "https://poultry.extension.org/articles/poultry-anatomy/avian-digestive-system/",
+    "https://poultry.extension.org/articles/poultry-management/raising-chickens-for-egg-production/",
+    "https://extension.umd.edu/resource/feeding-flock",
+    "https://extension.umaine.edu/publications/2222e/",
+    "https://content.ces.ncsu.edu/keeping-garden-chickens-in-north-carolina",
+    "https://content.ces.ncsu.edu/factors-that-can-affect-egg-quality-and-appearance",
+    "https://extension.psu.edu/management-requirements-for-laying-flocks",
+    "https://extension.psu.edu/small-scale-egg-production-organic-and-conventional",
 )
 
 
