@@ -88,6 +88,7 @@ GUIDE_GROUPS = (
             "how-much-light-do-chickens-need",
             "how-long-do-fresh-chicken-eggs-last",
             "how-much-do-chickens-eat",
+            "do-chickens-need-grit-and-oyster-shell",
         ),
     ),
     (
