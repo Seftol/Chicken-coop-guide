@@ -84,6 +84,7 @@ GUIDE_GROUPS = (
             "how-many-chickens-for-eggs",
             "when-do-chickens-start-laying-eggs",
             "why-chickens-stop-laying",
+            "how-long-does-chicken-molting-last",
             "how-many-years-do-chickens-lay-eggs",
             "how-much-light-do-chickens-need",
             "how-long-do-fresh-chicken-eggs-last",
