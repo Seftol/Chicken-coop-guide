@@ -2208,6 +2208,137 @@ process.stdout.write(JSON.stringify({
         self.assertIn("Layer feed is in the feeder", payload["mixedHtml"])
         self.assertNotIn("/how-much-do-chickens-eat/", payload["layersHtml"])
 
+    def test_molting_page_and_estimator(self):
+        import os
+
+        page = self.read("how-long-does-chicken-molting-last/index.html")
+        self.assertEqual(page.count("<h1>"), 1)
+        self.assertIn('id="estimator"', page)
+        self.assertIn('id="molt-end-estimator"', page)
+        self.assertIn('id="how-long"', page)
+        self.assertIn('id="order"', page)
+        self.assertIn('id="primaries"', page)
+        self.assertIn('id="laying"', page)
+        self.assertIn('id="feed"', page)
+        self.assertIn('id="care"', page)
+        self.assertIn('id="mites"', page)
+        self.assertIn('id="worked-example"', page)
+        self.assertIn(f'{self.config["basePath"]}/assets/molt-end-estimator.js', page)
+        self.assertNotIn("Affiliate links.", page)
+        self.assertNotIn("data-affiliate", page)
+        self.assertNotIn('rel="sponsored"', page)
+        self.assertNotIn("This site does not keep chickens", page)
+        self.assertNotIn("we tested", page.lower())
+        self.assertIn("four to six weeks", page)
+        self.assertIn("three to four months", page)
+        self.assertIn("8–12 weeks", page)
+        self.assertIn("2 to 3 months", page)
+        self.assertIn("4 to 6 months", page)
+        self.assertIn("80% protein", page)
+        self.assertIn("20%", page)
+        self.assertIn("should not withhold feed", page)
+        for url in MOLT_URLS:
+            self.assertIn(url, page, url)
+        base = self.config["basePath"]
+        for path in (
+            "/why-chickens-stop-laying/",
+            "/why-chickens-stop-laying/#molt",
+            "/how-much-light-do-chickens-need/",
+            "/do-chickens-need-grit-and-oyster-shell/",
+            "/how-much-do-chickens-eat/",
+            "/how-many-years-do-chickens-lay-eggs/",
+            "/how-to-introduce-new-chickens-to-flock/",
+            "/do-chickens-need-heat-in-winter/",
+        ):
+            self.assertIn(f'href="{base}{path}"', page, path)
+        sitemap = self.read("sitemap.xml")
+        self.assertIn(
+            f"{self.config['baseUrl']}/how-long-does-chicken-molting-last/",
+            sitemap,
+        )
+        block = sitemap.split(
+            f"{self.config['baseUrl']}/how-long-does-chicken-molting-last/", 1
+        )[1].split("</url>", 1)[0]
+        self.assertIn("<lastmod>2027-01-02</lastmod>", block)
+        guide = self.read("guides/index.html")
+        self.assertIn(
+            "How long does molting last in chickens? Molt timeline, what to feed, and a molt end-date estimator",
+            guide,
+        )
+        listing = guide.split('<div id="guide-index"', 1)[1]
+        self.assertLess(
+            listing.index("Chickens stopped laying?"),
+            listing.index("How long does molting last in chickens?"),
+        )
+        self.assertLess(
+            listing.index("How long does molting last in chickens?"),
+            listing.index("How many years do chickens lay eggs?"),
+        )
+        home = self.read("index.html")
+        self.assertIn(f'href="{base}/how-long-does-chicken-molting-last/"', home)
+        self.assertIn(
+            f'href="{base}/how-long-does-chicken-molting-last/#estimator"',
+            home,
+        )
+        stop = self.read("why-chickens-stop-laying/index.html")
+        self.assertIn(f'href="{base}/how-long-does-chicken-molting-last/"', stop)
+
+        node = require_node(self)
+        script = r"""
+const calc = require(process.env.MOLT_JS);
+const commercial = calc.estimate("2026-10-01", "commercial", "fast");
+const unsure = calc.estimate("2026-10-01", "unsure", "fast");
+const heritage = calc.estimate("2026-10-01", "heritage", "fast");
+const slow = calc.estimate("2026-10-01", "unsure", "slow");
+const slowCommercial = calc.estimate("2026-10-01", "commercial", "slow");
+const bad = calc.estimate("2026-02-31", "unsure", "fast");
+process.stdout.write(JSON.stringify({
+  commercial: commercial.ranges.map((row) => [row.earliest, row.latest, row.minDays, row.maxDays]),
+  unsure: unsure.ranges.map((row) => [row.id, row.earliest, row.latest]),
+  heritage: heritage.ranges.map((row) => [row.earliest, row.latest, row.kind]),
+  slow: slow.ranges.map((row) => [row.id, row.earliest, row.latest, row.kind]),
+  slowCommercial: slowCommercial.ranges.map((row) => row.id),
+  bad: bad.error ? "invalid" : "accepted",
+  commercialHtml: calc.render(commercial),
+  unsureHtml: calc.render(unsure),
+  slowHtml: calc.render(slow),
+}));
+"""
+        completed = subprocess.run(
+            [node, "-e", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "MOLT_JS": str(ROOT / "assets" / "molt-end-estimator.js")},
+        )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(
+            payload["commercial"],
+            [["2026-10-29", "2026-11-12", 28, 42]],
+        )
+        self.assertEqual(
+            payload["unsure"],
+            [
+                ["typicalFast", "2026-11-26", "2026-12-24"],
+                ["lateFast", "2026-12-01", "2027-01-01"],
+            ],
+        )
+        self.assertEqual(payload["heritage"], [["2027-01-01", "2027-02-01", "later"]])
+        self.assertEqual(
+            payload["slow"],
+            [["earlySlow", "2027-02-01", "2027-04-01", "later"]],
+        )
+        self.assertEqual(payload["slowCommercial"], ["earlySlow", "commercialFast"])
+        self.assertEqual(payload["bad"], "invalid")
+        self.assertIn("29 October 2026", payload["commercialHtml"])
+        self.assertIn("12 November 2026", payload["commercialHtml"])
+        self.assertIn("four to six weeks", payload["commercialHtml"])
+        self.assertIn("8–12 weeks", payload["unsureHtml"])
+        self.assertIn("2 to 3 months", payload["unsureHtml"])
+        self.assertIn("not averaged", payload["unsureHtml"])
+        self.assertIn("as long as", payload["slowHtml"])
+        self.assertIn("estimate", payload["commercialHtml"].lower())
+
     def test_disclaimer_is_footer_only_and_guides_have_short_answers(self):
         disclaimer = self.read("disclaimer/index.html")
         self.assertIn("does not keep chickens", disclaimer)
@@ -2328,6 +2459,7 @@ process.stdout.write(JSON.stringify({
             "how-much-water-do-chickens-drink/index.html",
             "how-to-introduce-new-chickens-to-flock/index.html",
             "do-chickens-need-grit-and-oyster-shell/index.html",
+            "how-long-does-chicken-molting-last/index.html",
         ):
             other = self.read(relative)
             self.assertNotIn("awin1.com", other, relative)
@@ -2478,6 +2610,19 @@ GRIT_SHELL_URLS = (
     "https://content.ces.ncsu.edu/factors-that-can-affect-egg-quality-and-appearance",
     "https://extension.psu.edu/management-requirements-for-laying-flocks",
     "https://extension.psu.edu/small-scale-egg-production-organic-and-conventional",
+)
+
+
+MOLT_URLS = (
+    "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/ASC236.pdf",
+    "https://extension.msstate.edu/agriculture/livestock/poultry/molting-laying-hens",
+    "https://extension.usu.edu/poultry/research/molting-and-determining-production-of-laying-hens",
+    "https://poultry.extension.org/articles/feeds-and-feeding-of-poultry/feeding-chickens-for-egg-production/",
+    "https://www.bhwt.org.uk/hen-health/learn-about-hens/moulting/",
+    "https://www.bhwt.org.uk/blog/health-welfare/chickens-in-moult/",
+    "https://www.aces.edu/blog/topics/farming/poultry-red-mites-identification-prevention-and-treatment/",
+    "https://extension.umn.edu/agriculture/animals-and-livestock/poultry/caring-for-chickens-in-cold-weather",
+    "https://extension.umn.edu/small-scale-poultry/caring-chickens-cold-weather",
 )
 
 
